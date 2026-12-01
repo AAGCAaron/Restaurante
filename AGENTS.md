@@ -140,8 +140,16 @@ Cuando trabajes bajo un rol asignado o una solicitud acotada a un frente, **no m
 
 > **Nota sobre división paralela de código (`ESTRUCTURA_PROYECTO.md` §4):** En trabajo paralelo de desarrollo de código, los 3 integrantes pueden repartirse los directorios de app como: (1) `svc-tienda/` + `tekton/` + `compose.dev.yaml`, (2) `frontend/`, (3) `svc-cocina/` + `svc-lealtad/` + `loadtest/` + `pollos-gitops/`. Cualquiera que sea la asignación vigente del usuario, **el agente debe limitar sus ediciones estrictamente al servicio o módulo pedido**.
 
-### Convenciones de Git
-- La rama `main` está protegida conceptualmente: trabajar en ramas `feat/<servicio>-<cambio>` o `fix/<servicio>-<cambio>`.
+### Convenciones de Git y ramas de trabajo
+- La rama `main` está protegida conceptualmente: trabajar en ramas `feat/<servicio>-<cambio>` o `fix/<servicio>-<cambio>` y abrir Pull Request hacia `main`.
+- **Ramas iniciales disponibles en el repositorio:**
+  - `feat/frontend-setup` — Storefront Next.js (`pollos-app/frontend/`)
+  - `feat/svc-tienda-setup` — Medusa.js `2.23.1` (`pollos-app/svc-tienda/`)
+  - `feat/svc-cocina-setup` — Microservicio Fastify de comandas (`pollos-app/svc-cocina/`)
+  - `feat/svc-lealtad-setup` — Microservicio Fastify de puntos (`pollos-app/svc-lealtad/`)
+  - `feat/tekton-setup` — Pipelines y triggers CI (`pollos-app/tekton/`)
+  - `feat/gitops-setup` — Manifiestos K8s, Argo CD, NFS y Sealed Secrets (`pollos-gitops/`)
+  - `feat/monitoring-setup` — Observabilidad, alertas, dashboards y `k6` (`pollos-gitops/monitoring/` y `pollos-app/loadtest/`)
 - Nunca romper nombres de servicios Kubernetes, puertos o rutas HTTP acordadas sin actualizar explícitamente tanto el productor como el consumidor en ambos repositorios bajo coordinación.
 - Mensajes de commit automáticos de Tekton hacia `pollos-gitops`: `ci(<servicio>): <SHA>`.
 
