@@ -129,16 +129,16 @@ Proyecto/
 
 ## 4. Gobernanza de equipo, propiedad de carpetas y flujo Git
 
-### Matriz de propiedad por rol (`PROPUESTA.md` §15)
-Cuando trabajes bajo un rol asignado o una solicitud acotada a un frente, **no modifiques carpetas de otro rol** salvo instrucción explícita:
+### Matriz de propiedad por integrante (`ESTRUCTURA_PROYECTO.md` §4 + adaptación operativa)
+Cuando trabajes bajo un integrante asignado o una solicitud acotada a un frente, **no modifiques carpetas de otro integrante** salvo instrucción explícita:
 
-| Rol | Carpeta(s) bajo su propiedad | Responsabilidad principal |
-|---|---|---|
-| **A · Desarrollo / CI** | `pollos-app/frontend/`, `pollos-app/svc-tienda/`, `pollos-app/svc-cocina/`, `pollos-app/svc-lealtad/`, `pollos-app/tekton/`, `pollos-app/compose.dev.yaml` | Los 4 servicios, OpenTelemetry, `Containerfile`s, pruebas Vitest, seed, pipelines y triggers de Tekton |
-| **B · Plataforma / CD** | `pollos-gitops/apps/`, `pollos-gitops/infra/`, `pollos-gitops/tienda/`, `pollos-gitops/sealed-secrets/` | Clúster K8s 1.28, NFS, Ingress, Postgres/Redis, Sealed Secrets, Argo CD App-of-Apps, sync-waves, HPA |
-| **C · SRE / Observabilidad** | `pollos-gitops/monitoring/`, `pollos-app/loadtest/` | `kube-prometheus-stack`, ServiceMonitors, 3 dashboards, 6 alertas, bot Telegram, Alloy/Loki/Tempo, scripts `k6` |
+| Integrante | Alcance / Frente | Carpetas bajo su propiedad | Responsabilidad principal y demo |
+|---|---|---|---|
+| **Integrante 1** | **Solo A (Backend Medusa + CI)** | `pollos-app/svc-tienda/`, `pollos-app/compose.dev.yaml`, `pollos-app/tekton/` | • Scaffold de Medusa `2.23.1` + `compose.dev.yaml` (Postgres y Redis locales para los 3).<br>• `seed.ts` (24 platillos, región `MXN`, envío y pago manual).<br>• Subscriber `order.placed` (llamadas a `svc-cocina`/`svc-lealtad` con timeout y reintentos).<br>• `/metrics` (`restaurante_pedidos_total`), `/health`, OTel (`instrumentation.ts`) y logs JSON.<br>• `Containerfile`, pruebas Vitest y pipeline de Tekton (adaptando `tekton-argocd/`, Kaniko, Triggers CEL y `gosmee`).<br>• **En la demo:** presenta **Demo 1** (commit en vivo → Tekton → despliegue). |
+| **Integrante 2** | **Solo A (Frontend completo)** | `pollos-app/frontend/` | • Adapta el Medusa Next.js Starter con la marca **Los Pollos Hermanos** e imágenes locales en `public/images/menu/`.<br>• Flujo completo: menú → carrito → checkout → página `/pedido/:id` (consulta a `svc-cocina`).<br>• Ajustes para K8s: `force-dynamic`, variables en runtime (`MEDUSA_BACKEND_URL`, `MEDUSA_PUBLISHABLE_KEY`), `/api/health`, `/api/metrics` y `@vercel/otel`.<br>• `Containerfile` (`output: "standalone"`) y pruebas (`lint` + `vitest`).<br>• **En la demo:** presenta el **problema, la marca y el recorrido de la tienda**. |
+| **Integrante 3** | **A ligero (Fastify) + adaptaciones de B y C** | `pollos-app/svc-cocina/`, `pollos-app/svc-lealtad/`, `pollos-app/loadtest/` y **todo `pollos-gitops/`** | • **De A:** `svc-cocina` y `svc-lealtad` (2 microservicios chicos en Fastify casi idénticos: `/health`, `/metrics`, SQL idempotente, OTel + `pino` `trace_id`, `CHAOS_ERROR_RATE`, `CRASH_ON_START`, `Containerfile` y pruebas).<br>• **De B (reutilizando `d:\DevOps` / VMs):** Clúster, NFS (`11-storageclass-nfs-csi`), Postgres StatefulSet (`12-statefulset`), Redis, Ingress `nip.io`, Sealed Secrets, Argo CD (app-of-apps + sync-waves) y HPA.<br>• **De C (reutilizando `d:\DevOps` / VMs):** `kube-prometheus-stack`, `ServiceMonitor`s, 3 dashboards, 6 alertas + bot de Telegram, Alloy + Loki + Tempo (desde `monitoreo-Limpio`) y script `k6`.<br>• **En la demo:** presenta **Demo 2** (resiliencia BD/Argo CD) y **Demo 3** (falla 5xx → Grafana → Loki → Tempo → Telegram), o se reparten Demo 2 y Demo 3 entre 2 personas para hablar todos igual. |
 
-> **Nota sobre división paralela de código (`ESTRUCTURA_PROYECTO.md` §4):** En trabajo paralelo de desarrollo de código, los 3 integrantes pueden repartirse los directorios de app como: (1) `svc-tienda/` + `tekton/` + `compose.dev.yaml`, (2) `frontend/`, (3) `svc-cocina/` + `svc-lealtad/` + `loadtest/` + `pollos-gitops/`. Cualquiera que sea la asignación vigente del usuario, **el agente debe limitar sus ediciones estrictamente al servicio o módulo pedido**.
+> **Regla de acotamiento para agentes:** Cualquiera que sea la asignación vigente del usuario, **el agente debe limitar sus ediciones estrictamente al servicio, carpeta o integrante pedido**. (Para la rúbrica del pitch en `PROPUESTA.md` §15, los frentes siguen cubriendo los 3 roles conceptuales: Desarrollo/CI, Plataforma/CD y SRE/Observabilidad).
 
 ### Convenciones de Git y ramas de trabajo
 - La rama `main` está protegida conceptualmente: trabajar en ramas `feat/<servicio>-<cambio>` o `fix/<servicio>-<cambio>` y abrir Pull Request hacia `main`.
@@ -458,7 +458,7 @@ Antes, durante y después de cada tarea, sigue este protocolo de ingeniería:
 
 ### Fase 1: Comprensión y acotamiento (Antes de editar)
 1. Lee `PROPUESTA.md` y este `AGENTS.md` (y las secciones relevantes del servicio o manifiesto que vas a tocar).
-2. Verifica a qué repositorio (`pollos-app` vs `pollos-gitops`) y a qué rol (`A`, `B` o `C`) pertenece el cambio solicitado. Si el usuario pide algo que cruza límites de rol o rompe un contrato entre servicios (p. ej. cambiar puertos, rutas `/health`, `/metrics`, `/comandas`, `/puntos`), indícalo explícitamente antes de modificar terceros archivos.
+2. Verifica a qué repositorio (`pollos-app` vs `pollos-gitops`) y a qué integrante (`1`, `2` o `3`) pertenece el cambio solicitado. Si el usuario pide algo que cruza límites de propiedad o rompe un contrato entre servicios (p. ej. cambiar puertos, rutas `/health`, `/metrics`, `/comandas`, `/puntos`), indícalo explícitamente antes de modificar terceros archivos.
 3. Inspecciona los archivos reales existentes en la carpeta objetivo; recuerda que las plantillas actuales en `tekton/`, `apps/`, `infra/` y `monitoring/base-referencia/` son referencias base sin adaptar.
 
 ### Fase 2: Implementación limpia y fiel al contrato
