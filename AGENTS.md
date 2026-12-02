@@ -18,13 +18,13 @@ Ante cualquier duda o conflicto entre archivos, respeta estrictamente este orden
 3. **Este archivo (`AGENTS.md`)** — Reglas operativas y contratos derivados de ambos documentos.
 4. **Manifiestos y plantillas existentes en disco** — Varios archivos actuales son **plantillas base copiadas de clase sin adaptar todavía** (ver advertencia abajo).
 
-> **ADVERTENCIA SOBRE EL ESTADO ACTUAL DEL REPOSITORIO:**
-> Actualmente el workspace contiene la estructura inicial de carpetas y archivos de referencia sin adaptar:
-> - `Proyecto/pollos-app/tekton/*.yaml` (`task-git-clone.yaml`, `task-build-push.yaml`, `pipeline-build-deploy.yaml`, `pipelinerun-demo.yaml`) son plantillas base con nombres genéricos (`build-and-deploy`, `app`, etc.).
-> - `Proyecto/pollos-gitops/apps/argocd-application.yaml` apunta todavía al ejemplo `dguerrero11/page-public-demo` (`mi-tienda`, `namespace: demo`, `stable/manifests/install.yaml`).
-> - `Proyecto/pollos-gitops/infra/nfs/`, `Proyecto/pollos-gitops/monitoring/base-referencia/` y `Proyecto/pollos-gitops/tienda/postgres/01-statefulset-postgres.yaml` son bases de referencia copiadas del curso.
+> **ADVERTENCIA SOBRE EL ESTADO ACTUAL DEL REPOSITORIO (actualizado 2026-12-02):**
+> - **Dos repos en GitHub:** este repo (`AAGCAaron/Restaurante`) contiene `Proyecto/pollos-app/`. Los manifiestos viven en **[`AAGCAaron/pollos-gitops`](https://github.com/AAGCAaron/pollos-gitops)**, que se clona localmente en `Proyecto/pollos-gitops/` (ignorado por el `.gitignore` de este repo). Ver la **Sección 13**.
+> - `pollos-gitops` **ya está adaptado** (Plataforma/CD + Observabilidad): App-of-Apps, sync-waves, tienda, monitoreo y Sealed Secrets. Se borraron las plantillas viejas (`apps/argocd-application.yaml`, `monitoring/base-referencia/`, `tienda/postgres/01-statefulset-postgres.yaml`).
+> - **Sigue sin adaptar:** `Proyecto/pollos-app/tekton/*.yaml` (`task-git-clone.yaml`, `task-build-push.yaml`, `pipeline-build-deploy.yaml`, `pipelinerun-demo.yaml`) son plantillas base con nombres genéricos (`build-and-deploy`, `app`, etc.).
+> - **Todavía no existe código** en `pollos-app/frontend/`, `svc-tienda/`, `svc-cocina/` ni `svc-lealtad/`.
 >
-> **Regla para agentes:** No asumas que las plantillas actuales ya cumplen con la arquitectura final, ni despliegues esas plantillas sin adaptarlas primero a los nombres, namespaces, versiones fijadas y especificaciones de `PROPUESTA.md`.
+> **Regla para agentes:** No asumas que las plantillas de `tekton/` ya cumplen con la arquitectura final, ni las despliegues sin adaptarlas primero a los nombres, namespaces, versiones fijadas y especificaciones de `PROPUESTA.md`.
 
 ---
 
@@ -100,7 +100,7 @@ Proyecto/
 │       ├── presentacion.pdf                     # Presentación final
 │       └── evidencias/                          # Capturas: Argo Synced/Healthy, PipelineRun, targets UP, Telegram
 │
-└── pollos-gitops/                               # Repositorio 2: Manifiestos Kubernetes + CD
+└── pollos-gitops/                               # Repositorio 2 (AAGCAaron/pollos-gitops, clonado aquí): Manifiestos Kubernetes + CD
     ├── apps/                                    # root.yaml (App-of-Apps) + una Application por componente
     ├── infra/
     │   └── nfs/                                 # StorageClass nfs-client y provisioner
@@ -114,7 +114,6 @@ Proyecto/
     │   ├── jobs/                                # Jobs idempotentes: medusa-migrate, medusa-seed, k6 (CronJob + Job)
     │   └── ingress.yaml                         # Reglas Ingress nip.io (tienda y admin)
     ├── monitoring/                              # Namespace: monitoring
-    │   ├── base-referencia/                     # Referencias copiadas de monitoreo-Limpio
     │   ├── servicemonitors/                     # Un ServiceMonitor por microservicio (4)
     │   ├── scrapeconfig-nfs.yaml                # ScrapeConfig para node_exporter 1.8 en VM NFS externa
     │   ├── prometheusrules/                     # Las 6 reglas de alerta obligatorias
@@ -148,8 +147,7 @@ Cuando trabajes bajo un integrante asignado o una solicitud acotada a un frente,
   - `feat/svc-cocina-setup` — Microservicio Fastify de comandas (`pollos-app/svc-cocina/`)
   - `feat/svc-lealtad-setup` — Microservicio Fastify de puntos (`pollos-app/svc-lealtad/`)
   - `feat/tekton-setup` — Pipelines y triggers CI (`pollos-app/tekton/`)
-  - `feat/gitops-setup` — Manifiestos K8s, Argo CD, NFS y Sealed Secrets (`pollos-gitops/`)
-  - `feat/monitoring-setup` — Observabilidad, alertas, dashboards y `k6` (`pollos-gitops/monitoring/` y `pollos-app/loadtest/`)
+  - ~~`feat/gitops-setup`~~ y ~~`feat/monitoring-setup`~~ — **ya fusionadas** (PR #1, #2, #3). Los cambios a manifiestos ahora se hacen con rama + PR en el repo `pollos-gitops`.
 - Nunca romper nombres de servicios Kubernetes, puertos o rutas HTTP acordadas sin actualizar explícitamente tanto el productor como el consumidor en ambos repositorios bajo coordinación.
 - Mensajes de commit automáticos de Tekton hacia `pollos-gitops`: `ci(<servicio>): <SHA>`.
 
@@ -459,7 +457,7 @@ Antes, durante y después de cada tarea, sigue este protocolo de ingeniería:
 ### Fase 1: Comprensión y acotamiento (Antes de editar)
 1. Lee `PROPUESTA.md` y este `AGENTS.md` (y las secciones relevantes del servicio o manifiesto que vas a tocar).
 2. Verifica a qué repositorio (`pollos-app` vs `pollos-gitops`) y a qué integrante (`1`, `2` o `3`) pertenece el cambio solicitado. Si el usuario pide algo que cruza límites de propiedad o rompe un contrato entre servicios (p. ej. cambiar puertos, rutas `/health`, `/metrics`, `/comandas`, `/puntos`), indícalo explícitamente antes de modificar terceros archivos.
-3. Inspecciona los archivos reales existentes en la carpeta objetivo; recuerda que las plantillas actuales en `tekton/`, `apps/`, `infra/` y `monitoring/base-referencia/` son referencias base sin adaptar.
+3. Inspecciona los archivos reales existentes en la carpeta objetivo; recuerda que las plantillas actuales en `pollos-app/tekton/` son referencias base sin adaptar. Lee también la **Sección 13** (estado actual y siguientes pasos).
 
 ### Fase 2: Implementación limpia y fiel al contrato
 1. **Para código Node.js / TypeScript:**
@@ -505,3 +503,90 @@ Al trabajar en `README.md`, `tekton/`, `monitoring/alertmanagerconfig/` o `docs/
 - Usuario real de Docker Hub (`<dockerhub-user>`) e IP pública/local del nodo Ingress para `nip.io`.
 - URLs de canales `smee.io` y `chatID` / `botToken` (cifrado en `SealedSecret`) de Telegram.
 - Tiempos cronometrados en ensayos (Demo 1 commit→producción y detección en Telegram).
+
+---
+
+## 13. Estado actual y siguientes pasos (actualizado 2026-12-02)
+
+> **Para agentes de IA de cualquier integrante:** lee esta sección antes de empezar. Resume qué ya existe, qué falta, en qué orden y qué contratos ya están fijados en los manifiestos (tu código **debe** respetarlos; si necesitas cambiar uno, coordínalo, no lo cambies sólo de un lado).
+
+### 13.1 Preparar el workspace (una sola vez, por desarrollador)
+
+En PowerShell 5.1 **no existe `&&`**: ejecuta una línea a la vez (o sepáralas con `;`).
+
+```powershell
+cd <carpeta>\Restaurante
+git checkout main
+git pull
+cd Proyecto
+git clone https://github.com/AAGCAaron/pollos-gitops.git
+```
+
+- Si `git pull` se queja de archivos en `Proyecto\pollos-gitops` que "serían sobrescritos": borra esa carpeta vieja (si no tenías cambios propios ahí), repite `git pull` y luego el `clone`.
+- Ramas `feat/*` viejas: actualízalas antes de trabajar (`git checkout feat/<rama>` y luego `git merge main`).
+- **Dónde va cada cambio:** código, `tekton/`, `loadtest/` y `docs/` → rama + PR en **`Restaurante`**. `apps/`, `infra/`, `tienda/`, `monitoring/`, `sealed-secrets/` → rama + PR en **`pollos-gitops`**.
+
+### 13.2 Qué ya está hecho
+
+| Frente | Estado |
+|---|---|
+| `pollos-gitops` (Plataforma/CD) | ✅ App-of-Apps (`apps/root.yaml`, `recurse: true`), sync-waves, Postgres 16 (3 esquemas), Redis 7.4, Deployments/Services/ConfigMaps de los 4 servicios, Jobs `medusa-migrate`/`medusa-seed`, HPA, Ingress, Argo CD, Tekton (instalación), gosmee, NFS provisioner, metrics-server, Sealed Secrets controller |
+| `pollos-gitops/monitoring` + `pollos-app/loadtest` (Observabilidad) | ✅ kube-prometheus-stack, 4 ServiceMonitors, 6 alertas (con pruebas `promtool`), Telegram (bot + `chatID`), 3 dashboards, Alloy + Loki + Tempo, k6 (`pedido.js` + CronJobs) |
+| Validación | ✅ Todo renderiza (`kustomize`, `helm template`, `kubeconform`). **No se ha desplegado**: falta el clúster |
+| `pollos-app/frontend`, `svc-tienda`, `svc-cocina`, `svc-lealtad` | ❌ **Sin código todavía** — es el camino crítico del proyecto |
+| `pollos-app/tekton/` | ❌ Plantillas de clase sin adaptar |
+| Clúster | ⏳ VMs moviéndose a una PC de 16 GB (master + 1 worker, NFS en el master) |
+
+### 13.3 Siguientes pasos por integrante (en orden de prioridad)
+
+**Integrante 1 — `svc-tienda` + `compose.dev.yaml` + `tekton/` (PRIORIDAD MÁXIMA)**
+1. `compose.dev.yaml` con PostgreSQL 16 y Redis 7.4 (lo usan los 3 integrantes para desarrollar).
+2. Scaffold de Medusa **`2.23.1` exacto** (sin `^`), Node 22, TypeScript.
+3. `seed.ts` idempotente (Sección 6.1), que imprima la Publishable API Key en stdout.
+4. `/health`, `/health?ready=1`, `/metrics` (`restaurante_pedidos_total` desde BD con caché 15 s), middleware de métricas con `route` = patrón, OTel (`instrumentation.ts`) y logs JSON con `trace_id`.
+5. Subscriber `order-placed.ts` (timeout 2 s, 3 reintentos con backoff, nunca lanza).
+6. `Containerfile` + Vitest.
+7. Adaptar `tekton/` al pipeline `build-servicio` (Sección 9). El paso `update-gitops` clona y hace push a **`https://github.com/AAGCAaron/pollos-gitops.git`** (PAT fine-grained con escritura **sólo** en ese repo) y edita `tienda/<servicio>/kustomization.yaml` con `kustomize edit set image`.
+
+**Integrante 2 — `frontend/`**
+1. Medusa Next.js Starter adaptado a Los Pollos Hermanos, imágenes locales en `public/images/menu/`.
+2. Flujo menú → carrito → checkout → `/pedido/:id` (consulta `GET ${COCINA_URL}/comandas/:orderId`).
+3. `force-dynamic`, variables **sólo en runtime** (nada de `NEXT_PUBLIC_*`), `/api/health`, `/api/metrics`, `@vercel/otel`.
+4. `Containerfile` con `output: "standalone"` + lint + Vitest.
+- Mientras no exista `svc-tienda`, desarrolla contra un backend Medusa local levantado con el `compose.dev.yaml` del Integrante 1, o con datos simulados.
+
+**Integrante 3 — `svc-cocina/`, `svc-lealtad/` + clúster**
+1. `svc-cocina` y `svc-lealtad` en Fastify (Secciones 6.2 y 6.3).
+2. Clúster en la PC de 16 GB: NFS en el master, instalar Argo CD, aplicar `apps/root.yaml`.
+3. Con el controller arriba: SealedSecrets de `tienda` (`sealed-secrets/generar-secretos-tienda.sh`), `tekton-pipelines` y `monitoring` (`telegram-bot`, `grafana-admin`).
+4. Llenar placeholders en `pollos-gitops` (ver 13.5) y verificar targets UP, alertas y mensaje de prueba en Telegram.
+
+### 13.4 Contratos ya fijados en `pollos-gitops` (el código debe cumplirlos)
+
+| | `frontend` | `svc-tienda` (server / worker) | `svc-cocina` | `svc-lealtad` |
+|---|---|---|---|---|
+| Puerto (`PORT`) | `8000` (escuchar en `0.0.0.0`) | `9000` | `3000` | `3000` |
+| Liveness / Readiness | `/api/health` / `/api/health` | `/health` / `/health?ready=1` | `/health` / `/health?ready=1` | `/health` / `/health?ready=1` |
+| Métricas | `/api/metrics` | `/metrics` (sólo server) | `/metrics` | `/metrics` |
+| Imagen | `docker.io/<user>/pollos-frontend:<SHA>` | `.../pollos-svc-tienda:<SHA>` | `.../pollos-svc-cocina:<SHA>` | `.../pollos-svc-lealtad:<SHA>` |
+| ConfigMap (variables) | `MEDUSA_BACKEND_URL`, `MEDUSA_PUBLISHABLE_KEY`, `COCINA_URL`, `BASE_URL`, `HOSTNAME`, `OTEL_*` | `REDIS_URL`, `DATABASE_SCHEMA=medusa`, `STORE_CORS`, `ADMIN_CORS`, `AUTH_CORS`, `COCINA_URL`, `LEALTAD_URL`, `MEDUSA_WORKER_MODE`, `OTEL_*` | `DATABASE_SCHEMA=cocina`, `CHAOS_ERROR_RATE`, `CRASH_ON_START`, `OTEL_*` | `DATABASE_SCHEMA=lealtad`, `CRASH_ON_START`, `OTEL_*` |
+| Secret (variables) | — | `DATABASE_URL`, `JWT_SECRET`, `COOKIE_SECRET` | `DATABASE_URL` | `DATABASE_URL` |
+
+- **Usuario del contenedor:** los pods corren con `runAsUser: 1000` → en el `Containerfile` usar `USER node` (UID 1000 en `node:22-alpine`).
+- **`svc-cocina` y `svc-lealtad`** corren con `readOnlyRootFilesystem: true`: no escribir en disco.
+- **`frontend`:** `WORKDIR /app`; sólo `/app/.next/cache` es escribible (emptyDir).
+- **Jobs de Medusa:** el clúster ejecuta `npx medusa db:migrate` y `npx medusa exec ./src/scripts/seed.ts` con la misma imagen de `svc-tienda`; **no** correrlos en el `CMD`.
+- `OTEL_EXPORTER_OTLP_ENDPOINT=http://alloy.monitoring:4318` y `OTEL_SERVICE_NAME` (`frontend`, `svc-tienda`, `svc-tienda-worker`, `svc-cocina`, `svc-lealtad`) vienen del manifiesto: no hardcodearlos.
+- Recomendación de Observabilidad: no contar `/health` ni `/metrics` en `http_requests_total` (diluyen el % de 5xx de la Demo 3).
+
+### 13.5 Placeholders pendientes en `pollos-gitops`
+
+| Placeholder | Quién / cuándo |
+|---|---|
+| `REEMPLAZAR_IP_NFS`, `REEMPLAZAR_IP` | Integrante 3, con el clúster (reemplazar primero `_NFS`; decidir en equipo cómo manejar IPs privadas en GitHub) |
+| `REEMPLAZAR_DOCKERHUB_USER` | Equipo: usuario de Docker Hub (Integrante 1 lo necesita para Tekton) |
+| `REEMPLAZAR_CANAL_ARGOCD` | Al crear el canal 2 de smee.io |
+| `REEMPLAZAR_SHA` | Lo escribe Tekton en el primer build |
+| `REEMPLAZAR_PUBLISHABLE_KEY` | Se copia del log del Job `medusa-seed` |
+
+Documentación detallada: `Proyecto/pollos-app/docs/` (Observabilidad), `Proyecto/pollos-app/docs/rol-b/` (Plataforma/CD) y el `README.md` de `pollos-gitops`.
