@@ -31,3 +31,6 @@ Thumbs.db
 *.swo
 .vscode/
 .idea/
+
+# Repo pollos-gitops (separado): se clona aquí para mantener la estructura local
+Proyecto/pollos-gitops/
