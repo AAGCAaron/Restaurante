@@ -1,0 +1,13 @@
+# Carga los 3 dashboards directamente de pollos-gitops/monitoring/dashboards/
+# (montados en /var/lib/grafana/dashboards/pollos). Si editas un JSON allá,
+# Grafana lo recarga solo.
+apiVersion: 1
+
+providers:
+  - name: pollos
+    folder: Los Pollos Hermanos
+    type: file
+    allowUiUpdates: true
+    updateIntervalSeconds: 10
+    options:
+      path: /var/lib/grafana/dashboards/pollos

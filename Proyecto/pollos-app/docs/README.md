@@ -19,6 +19,8 @@ Documentación de lo que se construyó para el **Rol C** del proyecto Los Pollos
 | [04-pruebas-de-carga-k6.md](04-pruebas-de-carga-k6.md) | Script `pedido.js`, sus 3 modos y los CronJobs |
 | [05-validacion-y-pendientes.md](05-validacion-y-pendientes.md) | Qué se validó y cómo, errores encontrados, placeholders y contratos con los otros roles |
 | [06-demo3-y-operacion.md](06-demo3-y-operacion.md) | Guion de la Demo 3, verificación en el clúster y solución de problemas |
+| [../loadtest/observabilidad-local/](../loadtest/observabilidad-local/README.md) | Stack de observabilidad local para desarrollar (mismos dashboards que el clúster) |
+| [../loadtest/README.md](../loadtest/README.md#verificador-de-contrato) | Verificador del contrato de observabilidad para el Rol A |
 
 ## Resumen en 30 segundos
 

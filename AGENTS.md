@@ -535,7 +535,8 @@ git clone https://github.com/AAGCAaron/pollos-gitops.git
 | Validación | ✅ Todo renderiza (`kustomize`, `helm template`, `kubeconform`). **No se ha desplegado**: falta el clúster |
 | `pollos-app/frontend`, `svc-tienda`, `svc-cocina`, `svc-lealtad` | ❌ **Sin código todavía** — es el camino crítico del proyecto |
 | `pollos-app/tekton/` | ❌ Plantillas de clase sin adaptar |
-| Clúster | ⏳ VMs moviéndose a una PC de 16 GB (master + 1 worker, NFS en el master) |
+| Clúster | ⏳ VMs moviéndose a una PC de 16 GB (master + 1 worker, NFS en el master). La rúbrica pide **3 nodos Ready**: pendiente de resolver |
+| Herramientas para desarrollar (Observabilidad → Desarrollo) | ✅ `pollos-app/loadtest/contrato/verificar.mjs` y `pollos-app/loadtest/observabilidad-local/` (ver 13.6) |
 
 ### 13.3 Siguientes pasos por integrante (en orden de prioridad)
 
@@ -588,5 +589,15 @@ git clone https://github.com/AAGCAaron/pollos-gitops.git
 | `REEMPLAZAR_CANAL_ARGOCD` | Al crear el canal 2 de smee.io |
 | `REEMPLAZAR_SHA` | Lo escribe Tekton en el primer build |
 | `REEMPLAZAR_PUBLISHABLE_KEY` | Se copia del log del Job `medusa-seed` |
+
+### 13.6 Herramientas para que los servicios cumplan el contrato (usar desde el día 1)
+
+1. **Observabilidad local** — `pollos-app/loadtest/observabilidad-local/` ([README](Proyecto/pollos-app/loadtest/observabilidad-local/README.md)): `docker compose up -d` levanta Prometheus, Loki, Tempo, Alloy y Grafana con las mismas versiones y los mismos 3 dashboards del clúster. Corre tu servicio con:
+   - Puertos locales: `frontend` 8000, `svc-tienda` 9000, **`svc-cocina` 3001**, **`svc-lealtad` 3002** (en el clúster ambos usan 3000; en local no pueden compartirlo).
+   - `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318` y `OTEL_SERVICE_NAME=<servicio>`.
+   - stdout guardado en `loadtest/observabilidad-local/logs/<servicio>.log` (en PowerShell 5.1 nunca con `>`/`Out-File`/`Tee-Object`: escriben UTF-16).
+2. **Verificador de contrato** — `node loadtest/contrato/verificar.mjs <servicio> [--url URL] [--logs archivo.log]` (Node 22, sin dependencias). Revisa sondas, `http_requests_total`/`http_request_duration_seconds` con sus etiquetas, `route` sin IDs, métricas de negocio y logs JSON con `trace_id`/`span_id`. Sale con código 1 si algo falla.
+
+> **Regla para agentes del Integrante 1, 2 y 3 (código):** antes de dar por terminada una tarea que toque `/health`, `/metrics`, logs u OTel, corre el verificador contra el servicio levantado y reporta su salida. Una tarea con `❌` en el verificador **no** está terminada.
 
 Documentación detallada: `Proyecto/pollos-app/docs/` (Observabilidad), `Proyecto/pollos-app/docs/rol-b/` (Plataforma/CD) y el `README.md` de `pollos-gitops`.

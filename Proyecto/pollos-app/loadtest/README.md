@@ -1,4 +1,32 @@
-# loadtest: k6
+# loadtest: k6 y herramientas de observabilidad
+
+| Carpeta / archivo | Para qué |
+|---|---|
+| `pedido.js` | Script de carga k6 (esta página) |
+| [`contrato/verificar.mjs`](#verificador-de-contrato) | Revisa que un servicio cumpla el contrato de observabilidad |
+| [`observabilidad-local/`](observabilidad-local/README.md) | Prometheus + Loki + Tempo + Alloy + Grafana en local, con los dashboards del clúster |
+
+## Verificador de contrato
+
+Para el Rol A: le pega a tu servicio corriendo en local y revisa lo que necesitan los ServiceMonitors, las alertas, los dashboards y la correlación log → traza. No requiere dependencias (Node 22).
+
+```bash
+# desde Proyecto/pollos-app
+node loadtest/contrato/verificar.mjs svc-cocina
+node loadtest/contrato/verificar.mjs svc-cocina --url http://localhost:3000 --logs svc-cocina.log
+```
+
+| Revisa | Detalle |
+|---|---|
+| Sondas | `/health` → 200 y rápido (sin BD); `/health?ready=1` → 200 con BD (+ Redis en `svc-tienda`). Frontend: `/api/health` |
+| Métricas HTTP | `http_requests_total{service,method,route,status}` y el histograma `http_request_duration_seconds`; `service` = nombre del Service; `status` de 3 dígitos |
+| Cardinalidad | Manda peticiones con un UUID y falla si aparece en `route` (debe ser el patrón, p. ej. `/comandas/:orderId`) |
+| Negocio | `restaurante_pedidos_total`, `cocina_comandas_pendientes`, `cocina_tiempo_preparacion_seconds`, `lealtad_puntos_otorgados_total` con su tipo |
+| Logs (`--logs`) | JSON con `level`, `service`, `msg`, `trace_id` (32 hex) y `span_id` |
+
+Puertos por defecto: frontend `8000`, svc-tienda `9000`, svc-cocina `3001`, svc-lealtad `3002`. Sale con código `1` si algo obligatorio falla, así que también sirve en CI.
+
+## k6
 
 `pedido.js` es el **único** script de carga del proyecto. Su modo se elige con `MODE`:
 
@@ -8,7 +36,7 @@
 | `seguimiento` | Crea 3 pedidos y consulta en bucle `/pedido/:id` del frontend (frontend → svc-cocina) | Job manual, Demo 3 |
 | `navegacion` | Rampa de usuarios sobre las páginas del frontend | Job manual, prueba del HPA |
 
-## Variables
+### Variables
 
 | Variable | Default | Notas |
 |---|---|---|
@@ -21,14 +49,14 @@
 | `CONSULTAR_PEDIDO` | `false` | En `pedido`, consulta también `/pedido/:id` al terminar |
 | `SLEEP` | `1` | Pausa entre iteraciones (s) |
 
-## Uso local
+### Uso local
 
 ```bash
 k6 run -e PUBLISHABLE_KEY=pk_... -e MEDUSA_URL=http://localhost:9000 loadtest/pedido.js
 k6 run -e MODE=navegacion -e FRONTEND_URL=http://localhost:8000 -e VUS=20 -e DURATION=2m loadtest/pedido.js
 ```
 
-## En el clúster
+### En el clúster
 
 Los CronJobs están en `pollos-gitops/tienda/jobs/k6/`, con una **copia** de este script. Kustomize no puede leer archivos de otro repo. Después de editar `pedido.js` aquí:
 
