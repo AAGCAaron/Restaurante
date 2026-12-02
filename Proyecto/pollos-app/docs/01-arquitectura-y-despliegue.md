@@ -38,7 +38,7 @@ syncPolicy:
 
 `ServerSideApply` es obligatorio: los CRDs de kube-prometheus-stack exceden el límite de tamaño de la anotación `last-applied-configuration`.
 
-> **Para quien haga `apps/root.yaml` (Rol B):** las Applications están en la subcarpeta `apps/monitoring/`. El root debe leer `apps/` con `directory.recurse: true`.
+> Las Applications están en la subcarpeta `apps/monitoring/`. El `apps/root.yaml` del Rol B lee `apps/` con `directory.recurse: true`, así que las incluye (verificado en el PR #2).
 
 ## Decisiones de diseño
 

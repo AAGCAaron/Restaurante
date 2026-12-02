@@ -4,10 +4,10 @@ Documentación de lo que se construyó para el **Rol C** del proyecto Los Pollos
 
 | Estado | Detalle |
 |---|---|
-| Rama | `feat/monitoring-setup` |
+| Git | En `main`: PR #1 (Rol C), PR #2 (Rol B) y PR #3 (fix del controller de Sealed Secrets) |
 | Alcance | Solo manifiestos. **No se ha desplegado** en ningún clúster |
 | Validación | Local, sin clúster (ver [05-validacion-y-pendientes.md](05-validacion-y-pendientes.md)) |
-| Fecha | 2026-12-01 |
+| Última actualización | 2026-12-02 |
 
 ## Índice
 

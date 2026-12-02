@@ -66,7 +66,7 @@ El script extrae `spec.groups` del PrometheusRule y corre `promtool check rules`
 | Ruta | Solo alertas con `equipo=pollos`, agrupadas por `alertname, namespace, service` |
 | Tiempos | `groupWait: 10s`, `groupInterval: 1m`, `repeatInterval: 1h` |
 | Token | Secret `telegram-bot`, key `token` (desde SealedSecret) |
-| Chat | `chatID: -1000000000000` (**placeholder**) |
+| Chat | ID del grupo de Telegram "Los pollos hermanos" (ya configurado y probado con `sendMessage`) |
 | Formato | `parseMode: HTML`, `sendResolved: true` |
 
 Mensaje que llega al grupo:
