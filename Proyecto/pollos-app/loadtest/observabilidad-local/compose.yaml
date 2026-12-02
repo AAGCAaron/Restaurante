@@ -1,0 +1,96 @@
+# Observabilidad local (Rol C) para desarrollar los servicios del Rol A.
+#
+# Misma pila y mismas versiones que el clúster (kube-prometheus-stack 72.9.1,
+# Loki 6.55.0, Tempo 1.24.4, Alloy 1.16.0) y los MISMOS 3 dashboards de
+# pollos-gitops/monitoring/dashboards/. Los servicios corren en tu máquina
+# (npm run dev / npm start) y esta pila los observa:
+#
+#   métricas : Prometheus scrapea host.docker.internal:<puerto>/metrics
+#   trazas   : servicio --OTLP--> localhost:4318 (Alloy) --> Tempo
+#   logs     : servicio | tee logs/<servicio>.log --> Alloy --> Loki
+#
+#   docker compose up -d      (o: podman compose up -d)
+#   Grafana: http://localhost:3000  (sin login)
+#
+# Requiere pollos-gitops clonado en Proyecto/pollos-gitops (AGENTS.md §13.1).
+name: pollos-observabilidad
+
+services:
+  prometheus:
+    image: quay.io/prometheus/prometheus:v3.4.1
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=2d
+      - --web.enable-lifecycle
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # Linux; en Windows/Mac ya existe
+
+  loki:
+    image: docker.io/grafana/loki:3.6.7
+    command: -config.file=/etc/loki/loki.yaml
+    volumes:
+      - ./loki.yaml:/etc/loki/loki.yaml:ro
+      - loki-data:/loki
+    ports:
+      - "3100:3100"
+
+  # Tempo corre como UID 10001 y el volumen nuevo se crea como root.
+  tempo-init:
+    image: docker.io/grafana/tempo:2.9.0
+    user: root
+    entrypoint: ["chown", "10001:10001", "/var/tempo"]
+    volumes:
+      - tempo-data:/var/tempo
+
+  tempo:
+    image: docker.io/grafana/tempo:2.9.0
+    command: -config.file=/etc/tempo/tempo.yaml
+    volumes:
+      - ./tempo.yaml:/etc/tempo/tempo.yaml:ro
+      - tempo-data:/var/tempo
+    ports:
+      - "3200:3200"
+    depends_on:
+      tempo-init:
+        condition: service_completed_successfully
+
+  alloy:
+    image: docker.io/grafana/alloy:v1.22.0
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./config.alloy:/etc/alloy/config.alloy:ro
+      - ./logs:/logs:ro
+    ports:
+      - "4317:4317"     # OTLP gRPC
+      - "4318:4318"     # OTLP HTTP  -> OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
+      - "12345:12345"   # UI de Alloy
+    depends_on: [loki, tempo]
+
+  grafana:
+    image: docker.io/grafana/grafana:12.0.0-security-01
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./grafana/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ../../../pollos-gitops/monitoring/dashboards:/var/lib/grafana/dashboards/pollos:ro
+    ports:
+      - "3000:3000"
+    depends_on: [prometheus, loki, tempo]
+
+volumes:
+  prometheus-data:
+  loki-data:
+  tempo-data:

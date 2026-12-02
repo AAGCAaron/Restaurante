@@ -1,0 +1,89 @@
+// Alloy local: mismo pipeline que pollos-gitops/monitoring/values/alloy.yaml,
+// pero leyendo archivos en vez de pods de Kubernetes.
+
+logging {
+  level  = "warn"
+  format = "logfmt"
+}
+
+// ── LOGS ──────────────────────────────────────────────────────────────────────
+// Cada servicio escribe su stdout en logs/<servicio>.log (ver README.md).
+local.file_match "servicios" {
+  path_targets = [{"__path__" = "/logs/*.log", "namespace" = "tienda"}]
+  sync_period  = "5s"
+}
+
+// service = nombre del archivo (svc-cocina.log -> svc-cocina). Si el log JSON
+// trae "service" (el contrato lo exige), ese valor gana más abajo.
+discovery.relabel "servicios" {
+  targets = local.file_match.servicios.targets
+
+  rule {
+    source_labels = ["__path__"]
+    regex         = "/logs/(.+)\\.log"
+    target_label  = "service"
+  }
+}
+
+loki.source.file "servicios" {
+  targets    = discovery.relabel.servicios.output
+  forward_to = [loki.process.servicios.receiver]
+}
+
+loki.process "servicios" {
+  forward_to = [loki.write.default.receiver]
+
+  stage.json {
+    expressions = { level = "level", service = "service" }
+  }
+
+  // pino emite niveles numéricos (30, 50...): se normalizan a texto.
+  stage.template {
+    source   = "level"
+    template = "{{ $l := ToLower .Value }}{{ if eq $l \"10\" }}trace{{ else if eq $l \"20\" }}debug{{ else if eq $l \"30\" }}info{{ else if eq $l \"40\" }}warn{{ else if eq $l \"50\" }}error{{ else if eq $l \"60\" }}fatal{{ else if eq $l \"warning\" }}warn{{ else }}{{ $l }}{{ end }}"
+  }
+
+  stage.labels {
+    values = { level = "", service = "" }
+  }
+
+  // Misma regla de cardinalidad que el clúster: solo namespace, service y level.
+  stage.label_keep {
+    values = ["namespace", "service", "level"]
+  }
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
+
+// ── TRAZAS ────────────────────────────────────────────────────────────────────
+// Los servicios exportan a http://localhost:4318 (OTEL_EXPORTER_OTLP_ENDPOINT).
+otelcol.receiver.otlp "default" {
+  grpc {
+    endpoint = "0.0.0.0:4317"
+  }
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+  output {
+    traces = [otelcol.processor.batch.default.input]
+  }
+}
+
+otelcol.processor.batch "default" {
+  output {
+    traces = [otelcol.exporter.otlp.tempo.input]
+  }
+}
+
+otelcol.exporter.otlp "tempo" {
+  client {
+    endpoint = "tempo:4317"
+    tls {
+      insecure = true
+    }
+  }
+}
