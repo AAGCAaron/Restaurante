@@ -1,0 +1,35 @@
+# npm ci && npm test dentro de la carpeta del servicio.
+#
+# Va antes del build a propósito: construir una imagen que no pasa sus pruebas
+# y subirla a Docker Hub solo ensucia el registro y el historial de GitOps.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: test
+  namespace: tekton-pipelines
+spec:
+  params:
+    - name: servicio
+      type: string
+      description: "Carpeta del servicio: svc-tienda, svc-cocina, svc-lealtad o frontend"
+  workspaces:
+    - name: source
+  steps:
+    - name: npm-test
+      image: node:22-alpine
+      workingDir: $(workspaces.source.path)/$(params.servicio)
+      script: |
+        #!/bin/sh
+        set -eu
+        echo "Probando $(params.servicio)"
+        # npm ci exige package-lock.json: instala exactamente lo mismo que la
+        # imagen, sin resolver versiones nuevas en cada build.
+        npm ci --no-fund --no-audit
+        npm test
+      resources:
+        requests:
+          cpu: 250m
+          memory: 512Mi
+        limits:
+          cpu: "1"
+          memory: 1Gi

@@ -1,0 +1,37 @@
+# PipelineRun para lanzar un build a mano, sin webhook. Sirve para probar el
+# pipeline la primera vez y como plan B si smee.io falla durante la demo.
+#
+#   kubectl create -f pipelinerun-manual.yaml
+#
+# Con "kubectl create", no "kubectl apply": generateName no funciona con apply
+# ("cannot use generate name with apply").
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  generateName: manual-svc-cocina-
+  namespace: tekton-pipelines
+spec:
+  pipelineRef:
+    name: build-servicio
+  taskRunTemplate:
+    serviceAccountName: pollos-ci
+  timeouts:
+    pipeline: "30m"
+  params:
+    - name: servicio
+      value: svc-cocina
+    - name: revision
+      value: REEMPLAZAR_SHA
+    - name: dockerhub-user
+      value: REEMPLAZAR_DOCKERHUB_USER
+  workspaces:
+    - name: source
+      volumeClaimTemplate:
+        spec:
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 3Gi
+    - name: docker-credentials
+      secret:
+        secretName: dockerhub-config

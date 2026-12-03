@@ -1,0 +1,185 @@
+# Disparo automático desde GitHub (AGENTS.md §9).
+#
+#   GitHub webhook -> smee.io -> gosmee (en el clúster) -> EventListener
+#
+# smee.io y gosmee existen porque el clúster está en una red privada: GitHub
+# no puede entregar el webhook directamente. gosmee mantiene la conexión
+# saliente y reinyecta el evento dentro del clúster.
+apiVersion: triggers.tekton.dev/v1beta1
+kind: TriggerBinding
+metadata:
+  name: github-push
+  namespace: tekton-pipelines
+spec:
+  params:
+    - name: revision
+      value: $(body.after)
+    - name: repo-url
+      value: $(body.repository.clone_url)
+
+---
+apiVersion: triggers.tekton.dev/v1beta1
+kind: TriggerTemplate
+metadata:
+  name: build-servicio
+  namespace: tekton-pipelines
+spec:
+  params:
+    - name: revision
+    - name: repo-url
+    - name: servicio
+  resourcetemplates:
+    - apiVersion: tekton.dev/v1
+      kind: PipelineRun
+      metadata:
+        # generateName (no "name") es obligatorio aquí: cada push crea un
+        # PipelineRun nuevo y un nombre fijo fallaría en el segundo.
+        generateName: $(tt.params.servicio)-
+        namespace: tekton-pipelines
+        labels:
+          pollos/servicio: $(tt.params.servicio)
+      spec:
+        pipelineRef:
+          name: build-servicio
+        taskRunTemplate:
+          serviceAccountName: pollos-ci
+        timeouts:
+          pipeline: "30m"
+        params:
+          - name: servicio
+            value: $(tt.params.servicio)
+          - name: repo-url
+            value: $(tt.params.repo-url)
+          - name: revision
+            value: $(tt.params.revision)
+          - name: dockerhub-user
+            value: REEMPLAZAR_DOCKERHUB_USER
+        workspaces:
+          - name: source
+            volumeClaimTemplate:
+              spec:
+                accessModes: [ReadWriteOnce]
+                resources:
+                  requests:
+                    storage: 3Gi
+                # Sin storageClassName: toma la default del clúster. Por eso
+                # no puede haber dos StorageClass marcadas default
+                # (AGENTS.md §9): el PVC dejaría de ser predecible.
+          - name: docker-credentials
+            secret:
+              secretName: dockerhub-config
+
+---
+apiVersion: triggers.tekton.dev/v1beta1
+kind: EventListener
+metadata:
+  name: pollos-listener
+  namespace: tekton-pipelines
+spec:
+  serviceAccountName: pollos-ci
+  triggers:
+    # Un trigger por servicio. El filtro CEL mira qué carpetas tocó el commit:
+    # así un cambio en el frontend no reconstruye los cuatro servicios.
+    - name: frontend
+      interceptors:
+        - ref:
+            name: github
+          params:
+            - name: secretRef
+              value:
+                secretName: github-webhook-secret
+                secretKey: secretToken
+            - name: eventTypes
+              value: ["push"]
+        - ref:
+            name: cel
+          params:
+            - name: filter
+              value: >-
+                body.ref == 'refs/heads/main' &&
+                body.commits.exists(c, (c.added + c.modified + c.removed)
+                  .exists(f, f.startsWith('Proyecto/pollos-app/frontend/')))
+      bindings:
+        - ref: github-push
+        - name: servicio
+          value: frontend
+      template:
+        ref: build-servicio
+
+    - name: svc-tienda
+      interceptors:
+        - ref:
+            name: github
+          params:
+            - name: secretRef
+              value:
+                secretName: github-webhook-secret
+                secretKey: secretToken
+            - name: eventTypes
+              value: ["push"]
+        - ref:
+            name: cel
+          params:
+            - name: filter
+              value: >-
+                body.ref == 'refs/heads/main' &&
+                body.commits.exists(c, (c.added + c.modified + c.removed)
+                  .exists(f, f.startsWith('Proyecto/pollos-app/svc-tienda/')))
+      bindings:
+        - ref: github-push
+        - name: servicio
+          value: svc-tienda
+      template:
+        ref: build-servicio
+
+    - name: svc-cocina
+      interceptors:
+        - ref:
+            name: github
+          params:
+            - name: secretRef
+              value:
+                secretName: github-webhook-secret
+                secretKey: secretToken
+            - name: eventTypes
+              value: ["push"]
+        - ref:
+            name: cel
+          params:
+            - name: filter
+              value: >-
+                body.ref == 'refs/heads/main' &&
+                body.commits.exists(c, (c.added + c.modified + c.removed)
+                  .exists(f, f.startsWith('Proyecto/pollos-app/svc-cocina/')))
+      bindings:
+        - ref: github-push
+        - name: servicio
+          value: svc-cocina
+      template:
+        ref: build-servicio
+
+    - name: svc-lealtad
+      interceptors:
+        - ref:
+            name: github
+          params:
+            - name: secretRef
+              value:
+                secretName: github-webhook-secret
+                secretKey: secretToken
+            - name: eventTypes
+              value: ["push"]
+        - ref:
+            name: cel
+          params:
+            - name: filter
+              value: >-
+                body.ref == 'refs/heads/main' &&
+                body.commits.exists(c, (c.added + c.modified + c.removed)
+                  .exists(f, f.startsWith('Proyecto/pollos-app/svc-lealtad/')))
+      bindings:
+        - ref: github-push
+        - name: servicio
+          value: svc-lealtad
+      template:
+        ref: build-servicio
