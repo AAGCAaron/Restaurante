@@ -1,0 +1,68 @@
+# Entorno de desarrollo local — Los Pollos Hermanos (Rol A).
+#
+# Levanta las MISMAS versiones que el clúster (AGENTS.md §8): PostgreSQL 16 y
+# Redis 7.4. Lo usan los tres integrantes para desarrollar sin depender del
+# clúster.
+#
+#   docker compose -f compose.dev.yaml up -d
+#   docker compose -f compose.dev.yaml down        # conserva los datos
+#   docker compose -f compose.dev.yaml down -v     # borra el volumen y re-ejecuta initdb
+#
+# La base queda igual que en el clúster: 1 base "pollos", 3 esquemas y 3
+# usuarios, cada uno con permisos solo sobre el suyo (AGENTS.md §7).
+#
+#   medusa://  postgres://medusa:medusa@localhost:5432/pollos
+#   cocina://  postgres://cocina:cocina@localhost:5432/pollos
+#   lealtad:// postgres://lealtad:lealtad@localhost:5432/pollos
+#   redis://   redis://localhost:6379
+#
+# Las contraseñas de este archivo son de desarrollo y están a la vista a
+# propósito: en el clúster vienen de un SealedSecret y nunca se escriben aquí.
+
+name: pollos-dev
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: pollos-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pollos
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      # Mismo subdirectorio que el StatefulSet, para que un dump hecho aquí
+      # se restaure sin sorpresas allá.
+      PGDATA: /var/lib/postgresql/data/pgdata
+      # Las lee dev/initdb/01-esquemas.sh (en el clúster vienen del Secret).
+      MEDUSA_DB_PASSWORD: medusa
+      COCINA_DB_PASSWORD: cocina
+      LEALTAD_DB_PASSWORD: lealtad
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # initdb solo corre si el volumen está vacío.
+      - ./dev/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d pollos"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: pollos-redis
+    restart: unless-stopped
+    # Event bus, caché, workflow engine y locking de Medusa (AGENTS.md §7).
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
