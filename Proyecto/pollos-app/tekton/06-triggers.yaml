@@ -43,8 +43,11 @@ spec:
           name: build-servicio
         taskRunTemplate:
           serviceAccountName: pollos-ci
+        # Con caché fría svc-tienda pasa de 30 min (npm ci + medusa build dentro
+        # de Kaniko, con la red lenta de las VMs). El límite sólo corta builds
+        # colgados: con caché caliente el frontend sigue en < 2:30 min.
         timeouts:
-          pipeline: "30m"
+          pipeline: "1h30m"
         params:
           - name: servicio
             value: $(tt.params.servicio)
