@@ -23,7 +23,7 @@ spec:
     - name: revision
       value: REEMPLAZAR_SHA
     - name: dockerhub-user
-      value: REEMPLAZAR_DOCKERHUB_USER
+      value: agcaaron
   workspaces:
     - name: source
       volumeClaimTemplate:

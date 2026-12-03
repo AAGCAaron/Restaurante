@@ -22,7 +22,7 @@ spec:
       description: SHA del commit que disparó el webhook
     - name: dockerhub-user
       type: string
-      description: Usuario de Docker Hub (REEMPLAZAR_DOCKERHUB_USER)
+      description: Usuario de Docker Hub (agcaaron)
     - name: ruta-app
       type: string
       description: Carpeta del monorepo donde vive pollos-app
