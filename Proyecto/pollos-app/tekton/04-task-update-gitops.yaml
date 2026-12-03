@@ -66,7 +66,7 @@ spec:
         git pull -q --rebase origin main
         git push -q origin HEAD:main
         echo "pollos-gitops actualizado: $(params.servicio) -> $(params.tag)"
-      resources:
+      computeResources:
         requests:
           cpu: 100m
           memory: 256Mi

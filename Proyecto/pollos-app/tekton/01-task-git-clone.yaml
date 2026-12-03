@@ -42,7 +42,7 @@ spec:
 
         git rev-parse HEAD | tr -d '\n' > "$(results.commit.path)"
         echo "Clonado $(params.url) en $(cat "$(results.commit.path)")"
-      resources:
+      computeResources:
         requests:
           cpu: 100m
           memory: 128Mi
