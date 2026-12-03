@@ -18,6 +18,18 @@ spec:
     - name: npm-test
       image: node:22-alpine
       workingDir: $(workspaces.source.path)/$(params.servicio)
+      # La red de las VMs llega lenta al registro de npm (~5 s por archivo), y
+      # svc-tienda baja ~1500 paquetes: con los valores por defecto (2
+      # reintentos, 5 min) basta un ETIMEDOUT para tirar el build entero.
+      env:
+        - name: NPM_CONFIG_FETCH_RETRIES
+          value: "5"
+        - name: NPM_CONFIG_FETCH_RETRY_MINTIMEOUT
+          value: "20000"
+        - name: NPM_CONFIG_FETCH_RETRY_MAXTIMEOUT
+          value: "120000"
+        - name: NPM_CONFIG_FETCH_TIMEOUT
+          value: "600000"
       script: |
         #!/bin/sh
         set -eu
