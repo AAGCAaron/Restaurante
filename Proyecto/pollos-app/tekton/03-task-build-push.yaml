@@ -36,6 +36,9 @@ spec:
         - --cache-repo=$(params.cache-repo)
         - --cache-ttl=168h
         - --snapshot-mode=redo
+        # Sin esto Kaniko guarda en memoria la capa comprimida para la caché, y
+        # con imágenes grandes (Medusa) pasa el límite de 3Gi.
+        - --compressed-caching=false
       env:
         - name: DOCKER_CONFIG
           value: /kaniko/.docker
