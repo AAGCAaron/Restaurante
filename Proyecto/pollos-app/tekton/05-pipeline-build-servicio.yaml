@@ -9,6 +9,14 @@ kind: Pipeline
 metadata:
   name: build-servicio
   namespace: tekton-pipelines
+  # Tekton copia las etiquetas y anotaciones del Pipeline a cada PipelineRun.
+  # Con la etiqueta app.kubernetes.io/instance=tekton-ci, Argo CD cree que el
+  # PipelineRun es de la Application tekton-ci y lo borra (prune) segundos
+  # después de crearse. Estas dos anotaciones viajan también al PipelineRun:
+  # Argo CD no lo borra y no marca la Application OutOfSync por él.
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false
+    argocd.argoproj.io/compare-options: IgnoreExtraneous
 spec:
   params:
     - name: servicio
