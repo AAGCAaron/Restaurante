@@ -23,7 +23,7 @@ son las Tasks, el Pipeline y los Triggers.
 | `01-task-git-clone.yaml` | Clona el SHA exacto que disparó el webhook |
 | `02-task-test.yaml` | `npm ci && npm test` en la carpeta del servicio |
 | `03-task-build-push.yaml` | Kaniko `v1.23.2` con caché en Docker Hub |
-| `04-task-update-gitops.yaml` | `kustomize edit set image` + commit a `pollos-gitops` |
+| `04-task-update-gitops.yaml` | Cambia el `newTag` (con `sed`) + commit a `pollos-gitops` |
 | `05-pipeline-build-servicio.yaml` | El pipeline único parametrizado |
 | `06-triggers.yaml` | TriggerBinding, TriggerTemplate y EventListener con los 4 filtros CEL |
 | `07-gosmee.yaml` | Túnel smee.io → EventListener |
