@@ -31,10 +31,6 @@ spec:
     - name: source
       description: PVC compartido entre las tasks
     - name: docker-credentials
-  results:
-    - name: imagen
-      description: Imagen publicada
-      value: docker.io/$(params.dockerhub-user)/pollos-$(params.servicio):$(params.revision)
   tasks:
     - name: clone
       taskRef:

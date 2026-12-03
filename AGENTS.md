@@ -312,7 +312,7 @@ Cliente ─► frontend /pedido/:id ─► svc-cocina GET /comandas/:orderId ─
 | Kubernetes | `v1.28` | Clúster de clase |
 | Tekton Pipelines | `v0.62.9` (LTS) | Última rama compatible con K8s 1.28 |
 | Tekton Triggers | `v0.29.2` | Emparejado con Pipelines v0.62 |
-| Tekton Dashboard | `v0.49.0` | Emparejado con Pipelines v0.62 |
+| Tekton Dashboard | `v0.51.0` | Emparejado con Pipelines v0.62 (primera en ghcr.io; gcr.io da 403) |
 | Argo CD | `v2.14.21` | Matriz oficial soporta K8s 1.28–1.31 |
 | `kube-prometheus-stack` (Helm) | `72.9.1` (operator `v0.82.2`) | Soporta `telegramConfigs` y `alertmanagerConfigMatcherStrategy` |
 | Loki (Helm) | `6.55.0` (Loki `3.6.7`) | Modo `SingleBinary`, PVC 10 Gi, retención 7d |

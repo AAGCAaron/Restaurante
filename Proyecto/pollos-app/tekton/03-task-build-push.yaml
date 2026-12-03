@@ -42,7 +42,7 @@ spec:
       volumeMounts:
         - name: docker-config
           mountPath: /kaniko/.docker
-      resources:
+      computeResources:
         requests:
           cpu: 500m
           memory: 1536Mi

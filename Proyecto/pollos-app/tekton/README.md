@@ -12,7 +12,7 @@ GitHub push ─► smee.io ─► gosmee ─► EventListener ─► PipelineRun
 ```
 
 **El Rol B instala Tekton** (Pipelines `v0.62.9`, Triggers `v0.29.2`,
-Dashboard `v0.49.0`) desde `pollos-gitops/infra/tekton/`. Lo de esta carpeta
+Dashboard `v0.51.0`) desde `pollos-gitops/infra/tekton/`. Lo de esta carpeta
 son las Tasks, el Pipeline y los Triggers.
 
 ## Archivos
@@ -31,8 +31,11 @@ son las Tasks, el Pipeline y los Triggers.
 
 ## Instalar
 
+No se aplica a mano: la Application `tekton-ci` de `pollos-gitops`
+(`apps/plataforma/tekton-ci.yaml`) despliega esta carpeta desde `main`, sin
+`pipelinerun-manual.yaml`. Un cambio aquí llega al clúster al fusionarlo.
+
 ```bash
-kubectl apply -f .                    # todo menos el PipelineRun de ejemplo
 kubectl get pipeline,task -n tekton-pipelines
 kubectl get eventlistener -n tekton-pipelines   # READY=True
 ```

@@ -26,7 +26,7 @@ spec:
         # imagen, sin resolver versiones nuevas en cada build.
         npm ci --no-fund --no-audit
         npm test
-      resources:
+      computeResources:
         requests:
           cpu: 250m
           memory: 512Mi

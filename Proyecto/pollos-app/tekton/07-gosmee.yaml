@@ -63,4 +63,4 @@ metadata:
 data:
   # Canal de smee.io que recibe el webhook de GitHub. Se crea en
   # https://smee.io y se pega la misma URL en GitHub (Settings -> Webhooks).
-  smee-url: REEMPLAZAR_CANAL_TEKTON
+  smee-url: https://smee.io/WPWzIU6xXzBAmtXE
