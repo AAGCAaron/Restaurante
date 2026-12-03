@@ -15,8 +15,9 @@ spec:
     name: build-servicio
   taskRunTemplate:
     serviceAccountName: pollos-ci
+  # Alcanza para un build en frío de svc-tienda (ver 06-triggers.yaml).
   timeouts:
-    pipeline: "30m"
+    pipeline: "1h30m"
   params:
     - name: servicio
       value: svc-cocina
