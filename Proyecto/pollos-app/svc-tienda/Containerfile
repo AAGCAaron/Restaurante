@@ -1,0 +1,53 @@
+# svc-tienda (Medusa 2.23.1) — imagen multi-stage sobre node:22-alpine.
+#
+# La misma imagen corre en tres papeles distintos, según MEDUSA_WORKER_MODE y
+# el comando del pod (AGENTS.md §6.1 y §7):
+#   server  -> atiende HTTP (2 réplicas)
+#   worker  -> ejecuta subscribers y jobs
+#   Jobs    -> medusa db:migrate y medusa exec ./src/scripts/seed.ts
+#
+# Las migraciones y el seed NUNCA van en el CMD: con 2 réplicas sería una
+# condición de carrera, y por eso el clúster los corre como Jobs.
+
+FROM node:22-alpine AS build
+WORKDIR /app
+
+# Medusa compila con swc y necesita las devDependencies en esta etapa.
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts
+
+COPY tsconfig.json medusa-config.ts instrumentation.ts normalizar-logs.cjs ./
+COPY src ./src
+
+# medusa build deja el servidor listo en .medusa/server (incluye el admin).
+RUN npx medusa build
+
+# El resultado trae su propio package.json: ahí se instalan solo las
+# dependencias de producción.
+WORKDIR /app/.medusa/server
+RUN npm ci --omit=dev --ignore-scripts
+
+FROM node:22-alpine AS runtime
+WORKDIR /app
+
+# LOG_LEVEL=info silencia el access log de Medusa. En producción lo escribe
+# morgan directamente a stdout, sin pasar por winston, así que sale sin
+# "service", sin "msg" y sin trace_id: rompería el contrato de logs
+# (AGENTS.md §5). Lo que registraba ya está en las métricas HTTP y en las
+# trazas de Tempo, donde además sí se puede correlacionar.
+ENV NODE_ENV=production \
+    PORT=9000 \
+    LOG_LEVEL=info
+
+COPY --from=build --chown=node:node /app/.medusa/server ./
+COPY --from=build --chown=node:node /app/normalizar-logs.cjs ./
+
+# node:22-alpine ya trae el usuario "node" con UID 1000, el mismo que exige el
+# securityContext del Deployment.
+USER node
+
+EXPOSE 9000
+
+# --require deja el logger de Medusa con "service", "msg" y trace_id desde la
+# primera línea: la CLI escribe antes de cargar instrumentation.ts.
+CMD ["node", "--require", "./normalizar-logs.cjs", "node_modules/.bin/medusa", "start"]

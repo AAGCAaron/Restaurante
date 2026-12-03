@@ -1,0 +1,38 @@
+{
+  "name": "svc-tienda",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Medusa de Los Pollos Hermanos: catálogo, carrito, checkout, pedidos y admin",
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "scripts": {
+    "build": "medusa build",
+    "start": "medusa start",
+    "dev": "medusa develop",
+    "seed": "medusa exec ./src/scripts/seed.ts",
+    "migrate": "medusa db:migrate",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@medusajs/admin-sdk": "2.23.1",
+    "@medusajs/cache-redis": "2.23.1",
+    "@medusajs/cli": "2.23.1",
+    "@medusajs/event-bus-redis": "2.23.1",
+    "@medusajs/framework": "2.23.1",
+    "@medusajs/locking-redis": "2.23.1",
+    "@medusajs/medusa": "2.23.1",
+    "@medusajs/workflow-engine-redis": "2.23.1",
+    "@opentelemetry/exporter-trace-otlp-http": "0.301.2",
+    "@opentelemetry/instrumentation-winston": "0.70.0",
+    "pino": "10.4.0",
+    "prom-client": "15.1.3"
+  },
+  "devDependencies": {
+    "@swc/core": "1.16.22",
+    "@types/node": "22.20.7",
+    "ts-node": "10.9.2",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}
