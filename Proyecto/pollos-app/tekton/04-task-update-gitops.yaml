@@ -25,7 +25,8 @@ spec:
       default: github.com/AAGCAaron/pollos-gitops.git
   steps:
     - name: commit
-      image: registry.k8s.io/kustomize/kustomize:v5.4.3
+      # La misma imagen que git-clone: trae git y sed, sin instalar nada.
+      image: alpine/git:v2.45.2
       env:
         - name: GITHUB_TOKEN
           valueFrom:
@@ -36,8 +37,6 @@ spec:
         #!/bin/sh
         set -eu
 
-        apk add --no-cache git >/dev/null 2>&1 || true
-
         cd /tmp
         rm -rf gitops
         # El token va en la URL del clone y no en la config del repo: así no
@@ -46,10 +45,17 @@ spec:
           "https://x-access-token:${GITHUB_TOKEN}@$(params.gitops-repo)" gitops
         cd gitops/tienda/$(params.servicio)
 
-        # kustomize edit set image toca solo el campo newTag: no reescribe el
-        # resto del kustomization ni pierde los comentarios de los demás.
-        kustomize edit set image \
-          pollos-$(params.servicio)=$(params.imagen-base):$(params.tag)
+        # sed y no "kustomize edit set image": kustomize reescribe el archivo
+        # entero (sangría y orden) y despega los comentarios de su línea, como
+        # los de CHAOS_ERROR_RATE que se usan en la Demo 3. Aquí solo cambia el
+        # newTag que sigue a "- name: pollos-<servicio>".
+        sed -i "/- name: pollos-$(params.servicio)\$/,/newTag:/ s|newTag: .*|newTag: $(params.tag)|" \
+          kustomization.yaml
+        if ! grep -q "newName: $(params.imagen-base)\$" kustomization.yaml ||
+           ! grep -q "newTag: $(params.tag)\$" kustomization.yaml; then
+          echo "kustomization.yaml no tiene newName $(params.imagen-base) o no se pudo escribir el tag" >&2
+          exit 1
+        fi
 
         if git diff --quiet; then
           echo "El tag ya era $(params.tag): nada que commitear"

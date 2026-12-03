@@ -366,7 +366,7 @@ Cliente ─► frontend /pedido/:id ─► svc-cocina GET /comandas/:orderId ─
      - `--dockerfile=Containerfile`
      - `--destination=docker.io/<dockerhub-user>/pollos-<servicio>:$(params.revision)`
      - `--cache=true --cache-repo=docker.io/<dockerhub-user>/pollos-cache`
-  4. `update-gitops`: clona `pollos-gitops`, actualiza la imagen en `tienda/<servicio>/kustomization.yaml` con `kustomize edit set image`, hace commit `ci(<servicio>): <SHA>` y push a `main`.
+  4. `update-gitops`: clona `pollos-gitops`, cambia sólo el `newTag` de la imagen en `tienda/<servicio>/kustomization.yaml` (con `sed`: `kustomize edit set image` reescribe el archivo y despega los comentarios), hace commit `ci(<servicio>): <SHA>` y push a `main`.
 - **Triggers (`pollos-listener`):**
   - Entrada vía `GitHub webhook → smee.io → gosmee (Deployment en tekton-pipelines) → EventListener`.
   - Un `Trigger` por cada uno de los 4 servicios:
@@ -547,7 +547,7 @@ git clone https://github.com/AAGCAaron/pollos-gitops.git
 4. `/health`, `/health?ready=1`, `/metrics` (`restaurante_pedidos_total` desde BD con caché 15 s), middleware de métricas con `route` = patrón, OTel (`instrumentation.ts`) y logs JSON con `trace_id`.
 5. Subscriber `order-placed.ts` (timeout 2 s, 3 reintentos con backoff, nunca lanza).
 6. `Containerfile` + Vitest.
-7. Adaptar `tekton/` al pipeline `build-servicio` (Sección 9). El paso `update-gitops` clona y hace push a **`https://github.com/AAGCAaron/pollos-gitops.git`** (PAT fine-grained con escritura **sólo** en ese repo) y edita `tienda/<servicio>/kustomization.yaml` con `kustomize edit set image`.
+7. Adaptar `tekton/` al pipeline `build-servicio` (Sección 9). El paso `update-gitops` clona y hace push a **`https://github.com/AAGCAaron/pollos-gitops.git`** (PAT fine-grained con escritura **sólo** en ese repo) y cambia el `newTag` de `tienda/<servicio>/kustomization.yaml` con `sed`.
 
 **Integrante 2 — `frontend/`**
 1. Medusa Next.js Starter adaptado a Los Pollos Hermanos, imágenes locales en `public/images/menu/`.
