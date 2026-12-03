@@ -1,0 +1,73 @@
+# Identidad de la CI. Una sola ServiceAccount para el EventListener y para los
+# PipelineRun: es la que monta los Secrets de Docker Hub y del PAT de GitHub.
+#
+# Los Secrets los crea el Rol B como SealedSecrets en sealed-secrets/tekton-pipelines/:
+#   dockerhub-config       -> kaniko empuja la imagen
+#   github-gitops-token    -> update-gitops hace push a pollos-gitops
+#   github-webhook-secret  -> el interceptor github valida la firma del webhook
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: pollos-ci
+  namespace: tekton-pipelines
+
+---
+# Permisos mínimos del EventListener: leer sus Triggers y crear PipelineRuns.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pollos-ci
+  namespace: tekton-pipelines
+rules:
+  - apiGroups: ["triggers.tekton.dev"]
+    resources: ["eventlisteners", "triggerbindings", "triggertemplates", "triggers", "interceptors", "clusterinterceptors"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["tekton.dev"]
+    resources: ["pipelineruns", "taskruns"]
+    verbs: ["create", "get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["configmaps", "secrets", "serviceaccounts"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["create", "patch"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: pollos-ci
+  namespace: tekton-pipelines
+subjects:
+  - kind: ServiceAccount
+    name: pollos-ci
+    namespace: tekton-pipelines
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: pollos-ci
+
+---
+# Los ClusterInterceptors (github, cel) viven fuera del namespace.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: pollos-ci-interceptores
+rules:
+  - apiGroups: ["triggers.tekton.dev"]
+    resources: ["clusterinterceptors", "clustertriggerbindings"]
+    verbs: ["get", "list", "watch"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: pollos-ci-interceptores
+subjects:
+  - kind: ServiceAccount
+    name: pollos-ci
+    namespace: tekton-pipelines
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: pollos-ci-interceptores

@@ -1,0 +1,66 @@
+# gosmee: túnel desde smee.io hasta el EventListener.
+#
+# El clúster vive en una red privada, así que GitHub no puede entregarle el
+# webhook. smee.io recibe el evento público y gosmee, desde dentro del
+# clúster, mantiene la conexión saliente y lo reinyecta en el EventListener.
+#
+# Este es el canal 1 (Tekton). El canal 2 (Argo CD) lo despliega el Rol B en
+# pollos-gitops/infra/argocd-webhook/.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gosmee-tekton
+  namespace: tekton-pipelines
+  labels:
+    app.kubernetes.io/name: gosmee-tekton
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: gosmee-tekton
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: gosmee-tekton
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: gosmee
+          image: ghcr.io/chmouel/gosmee:v0.26.0
+          args:
+            - client
+            - $(SMEE_URL)
+            - http://el-pollos-listener.tekton-pipelines.svc.cluster.local:8080
+          env:
+            - name: SMEE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: gosmee-tekton-config
+                  key: smee-url
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: gosmee-tekton-config
+  namespace: tekton-pipelines
+data:
+  # Canal de smee.io que recibe el webhook de GitHub. Se crea en
+  # https://smee.io y se pega la misma URL en GitHub (Settings -> Webhooks).
+  smee-url: REEMPLAZAR_CANAL_TEKTON

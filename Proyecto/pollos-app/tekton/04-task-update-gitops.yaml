@@ -1,0 +1,75 @@
+# Escribe el tag nuevo en pollos-gitops. Este paso es el puente entre CI y CD:
+# Tekton no despliega nada, solo cambia el repo que Argo CD observa
+# (AGENTS.md §9).
+#
+# Por esto son dos repositorios: si Tekton hiciera commit en el repo de la
+# aplicación, su propio push dispararía otro webhook y el pipeline se llamaría
+# a sí mismo para siempre.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: update-gitops
+  namespace: tekton-pipelines
+spec:
+  params:
+    - name: servicio
+      type: string
+    - name: imagen-base
+      type: string
+      description: "Imagen sin tag. Ej: docker.io/usuario/pollos-svc-cocina"
+    - name: tag
+      type: string
+      description: SHA del commit construido
+    - name: gitops-repo
+      type: string
+      default: github.com/AAGCAaron/pollos-gitops.git
+  steps:
+    - name: commit
+      image: registry.k8s.io/kustomize/kustomize:v5.4.3
+      env:
+        - name: GITHUB_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: github-gitops-token
+              key: token
+      script: |
+        #!/bin/sh
+        set -eu
+
+        apk add --no-cache git >/dev/null 2>&1 || true
+
+        cd /tmp
+        rm -rf gitops
+        # El token va en la URL del clone y no en la config del repo: así no
+        # queda escrito en .git/config dentro del workspace compartido.
+        git clone -q --depth=1 \
+          "https://x-access-token:${GITHUB_TOKEN}@$(params.gitops-repo)" gitops
+        cd gitops/tienda/$(params.servicio)
+
+        # kustomize edit set image toca solo el campo newTag: no reescribe el
+        # resto del kustomization ni pierde los comentarios de los demás.
+        kustomize edit set image \
+          pollos-$(params.servicio)=$(params.imagen-base):$(params.tag)
+
+        if git diff --quiet; then
+          echo "El tag ya era $(params.tag): nada que commitear"
+          exit 0
+        fi
+
+        git config user.email "tekton@pollos.local"
+        git config user.name "Tekton CI"
+        git add kustomization.yaml
+        git commit -q -m "ci($(params.servicio)): $(params.tag)"
+
+        # --rebase por si otro pipeline commiteó mientras tanto: con 4
+        # servicios construyendo en paralelo, el push a main se pelea.
+        git pull -q --rebase origin main
+        git push -q origin HEAD:main
+        echo "pollos-gitops actualizado: $(params.servicio) -> $(params.tag)"
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi

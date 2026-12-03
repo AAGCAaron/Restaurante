@@ -1,0 +1,58 @@
+# Construye la imagen con Kaniko y la sube a Docker Hub.
+#
+# Kaniko construye dentro del clúster sin daemon de Docker y sin contenedor
+# privilegiado: es lo que permite tener CI en Kubernetes sin montar
+# /var/run/docker.sock (AGENTS.md §9).
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: build-push
+  namespace: tekton-pipelines
+spec:
+  params:
+    - name: servicio
+      type: string
+    - name: imagen
+      type: string
+      description: "Destino con tag. Ej: docker.io/usuario/pollos-svc-cocina:<SHA>"
+    - name: cache-repo
+      type: string
+      description: Repositorio donde Kaniko guarda las capas intermedias
+  workspaces:
+    - name: source
+    - name: docker-credentials
+      description: Secret dockerhub-config montado como config.json
+  steps:
+    - name: kaniko
+      image: gcr.io/kaniko-project/executor:v1.23.2
+      args:
+        # dir:// evita que Kaniko intente interpretar el contexto como una URL.
+        - --context=dir://$(workspaces.source.path)/$(params.servicio)
+        - --dockerfile=Containerfile
+        - --destination=$(params.imagen)
+        # La caché es lo que mantiene el build del frontend por debajo de los
+        # 2:30 min de la Demo 1: sin ella, Medusa y Next se reconstruyen enteros.
+        - --cache=true
+        - --cache-repo=$(params.cache-repo)
+        - --cache-ttl=168h
+        - --snapshot-mode=redo
+      env:
+        - name: DOCKER_CONFIG
+          value: /kaniko/.docker
+      volumeMounts:
+        - name: docker-config
+          mountPath: /kaniko/.docker
+      resources:
+        requests:
+          cpu: 500m
+          memory: 1536Mi
+        limits:
+          cpu: "2"
+          memory: 3Gi
+  volumes:
+    - name: docker-config
+      secret:
+        secretName: dockerhub-config
+        items:
+          - key: .dockerconfigjson
+            path: config.json

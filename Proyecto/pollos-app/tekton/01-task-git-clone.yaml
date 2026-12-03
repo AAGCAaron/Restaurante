@@ -1,0 +1,51 @@
+# Clona el repo de la aplicación en el workspace compartido.
+#
+# Clona exactamente el SHA que disparó el webhook, no "main": entre el push y
+# el arranque del pipeline puede entrar otro commit, y la imagen quedaría
+# etiquetada con un SHA que no corresponde a lo que se construyó.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  name: git-clone
+  namespace: tekton-pipelines
+spec:
+  params:
+    - name: url
+      type: string
+      description: URL del repositorio
+    - name: revision
+      type: string
+      description: SHA del commit a construir
+  workspaces:
+    - name: source
+      description: Workspace compartido por todas las tasks del pipeline
+  results:
+    - name: commit
+      description: SHA efectivamente clonado
+  steps:
+    - name: clone
+      image: alpine/git:v2.45.2
+      workingDir: $(workspaces.source.path)
+      script: |
+        #!/bin/sh
+        set -eu
+
+        # El workspace es un PVC reutilizable: puede traer restos de un run
+        # anterior.
+        rm -rf "$(workspaces.source.path)"/* "$(workspaces.source.path)"/.[!.]* 2>/dev/null || true
+
+        git init -q .
+        git remote add origin "$(params.url)"
+        # Un solo commit: no hace falta el historial para construir.
+        git fetch -q --depth=1 origin "$(params.revision)"
+        git checkout -q FETCH_HEAD
+
+        git rev-parse HEAD | tr -d '\n' > "$(results.commit.path)"
+        echo "Clonado $(params.url) en $(cat "$(results.commit.path)")"
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          cpu: 500m
+          memory: 256Mi

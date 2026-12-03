@@ -1,0 +1,89 @@
+# Pipeline único y parametrizado para los cuatro servicios (AGENTS.md §9).
+#
+# clone -> test -> build-push -> update-gitops
+#
+# Un solo Pipeline en vez de cuatro: los pasos son idénticos y lo único que
+# cambia es la carpeta. Cuatro copias se desincronizan a la primera corrección.
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: build-servicio
+  namespace: tekton-pipelines
+spec:
+  params:
+    - name: servicio
+      type: string
+      description: "svc-tienda, svc-cocina, svc-lealtad o frontend"
+    - name: repo-url
+      type: string
+      default: https://github.com/AAGCAaron/Restaurante.git
+    - name: revision
+      type: string
+      description: SHA del commit que disparó el webhook
+    - name: dockerhub-user
+      type: string
+      description: Usuario de Docker Hub (REEMPLAZAR_DOCKERHUB_USER)
+    - name: ruta-app
+      type: string
+      description: Carpeta del monorepo donde vive pollos-app
+      default: Proyecto/pollos-app
+  workspaces:
+    - name: source
+      description: PVC compartido entre las tasks
+    - name: docker-credentials
+  results:
+    - name: imagen
+      description: Imagen publicada
+      value: docker.io/$(params.dockerhub-user)/pollos-$(params.servicio):$(params.revision)
+  tasks:
+    - name: clone
+      taskRef:
+        name: git-clone
+      params:
+        - name: url
+          value: $(params.repo-url)
+        - name: revision
+          value: $(params.revision)
+      workspaces:
+        - name: source
+          workspace: source
+
+    - name: test
+      runAfter: [clone]
+      taskRef:
+        name: test
+      params:
+        - name: servicio
+          value: $(params.ruta-app)/$(params.servicio)
+      workspaces:
+        - name: source
+          workspace: source
+
+    - name: build-push
+      runAfter: [test]
+      taskRef:
+        name: build-push
+      params:
+        - name: servicio
+          value: $(params.ruta-app)/$(params.servicio)
+        - name: imagen
+          value: docker.io/$(params.dockerhub-user)/pollos-$(params.servicio):$(params.revision)
+        - name: cache-repo
+          value: docker.io/$(params.dockerhub-user)/pollos-cache
+      workspaces:
+        - name: source
+          workspace: source
+        - name: docker-credentials
+          workspace: docker-credentials
+
+    - name: update-gitops
+      runAfter: [build-push]
+      taskRef:
+        name: update-gitops
+      params:
+        - name: servicio
+          value: $(params.servicio)
+        - name: imagen-base
+          value: docker.io/$(params.dockerhub-user)/pollos-$(params.servicio)
+        - name: tag
+          value: $(params.revision)
