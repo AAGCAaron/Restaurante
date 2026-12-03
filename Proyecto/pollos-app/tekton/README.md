@@ -40,14 +40,11 @@ kubectl get pipeline,task -n tekton-pipelines
 kubectl get eventlistener -n tekton-pipelines   # READY=True
 ```
 
-Antes hay que reemplazar dos marcadores:
+Las imágenes se suben a `docker.io/agcaaron/pollos-<servicio>` (parámetro
+`dockerhub-user` en `06-triggers.yaml`) y el túnel escucha el canal de smee.io
+de `07-gosmee.yaml`.
 
-| Marcador | Dónde | Qué poner |
-|---|---|---|
-| `REEMPLAZAR_DOCKERHUB_USER` | `06-triggers.yaml` | El usuario de Docker Hub del equipo |
-| `REEMPLAZAR_CANAL_TEKTON` | `07-gosmee.yaml` | La URL del canal de smee.io |
-
-Y deben existir los tres Secrets, que crea el Rol B como SealedSecrets en
+Deben existir los tres Secrets, que crea el Rol B como SealedSecrets en
 `pollos-gitops/sealed-secrets/tekton-pipelines/`:
 
 | Secret | Clave | Para qué |
@@ -59,8 +56,7 @@ Y deben existir los tres Secrets, que crea el Rol B como SealedSecrets en
 ## Probar sin webhook
 
 ```bash
-sed -i "s/REEMPLAZAR_SHA/$(git rev-parse HEAD)/; s/REEMPLAZAR_DOCKERHUB_USER/tuusuario/" \
-  pipelinerun-manual.yaml
+sed -i "s/REEMPLAZAR_SHA/$(git rev-parse HEAD)/" pipelinerun-manual.yaml
 kubectl create -f pipelinerun-manual.yaml      # create, NO apply
 tkn pipelinerun logs -f -n tekton-pipelines
 ```
