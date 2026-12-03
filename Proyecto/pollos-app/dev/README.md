@@ -45,6 +45,10 @@ no pueden compartirlo, así que el verificador de contrato espera:
   `pollos-gitops/tienda/postgres/initdb/01-esquemas.sh`. Si cambias uno, cambia
   el otro: que el código funcione en local y falle en el clúster por un permiso
   es el peor error posible.
+- **El rol `medusa` tiene además `GRANT CREATE` sobre la base**, no solo sobre
+  su esquema. Las tablas de enlace de Medusa se crean en un paso que ejecuta
+  `CREATE SCHEMA IF NOT EXISTS` y, sin ese permiso, falla en silencio. El
+  mismo permiso hace falta en el initdb de `pollos-gitops`.
 - Cada usuario tiene `search_path` fijado a su propio esquema, así que el SQL de
   los servicios no necesita calificarlo. Intentar tocar el esquema de otro
   servicio da `permission denied`, igual que en el clúster.

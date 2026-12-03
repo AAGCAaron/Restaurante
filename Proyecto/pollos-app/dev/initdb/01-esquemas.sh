@@ -27,6 +27,14 @@ CREATE ROLE lealtad LOGIN PASSWORD :'lealtad_pw';
 
 GRANT CONNECT, TEMPORARY ON DATABASE :"db" TO medusa, cocina, lealtad;
 
+-- Medusa necesita CREATE sobre la BASE, no solo sobre su esquema: el paso que
+-- crea las tablas de enlace (region_payment_provider, product_sales_channel,
+-- ...) ejecuta antes un CREATE SCHEMA IF NOT EXISTS. Sin este permiso falla en
+-- silencio -Medusa igual imprime "Created following links tables"- y el error
+-- solo aparece en el log de PostgreSQL. El sintoma llega despues, al sembrar:
+--   relation "medusa.region_payment_provider" does not exist
+GRANT CREATE ON DATABASE :"db" TO medusa;
+
 CREATE SCHEMA medusa  AUTHORIZATION medusa;
 CREATE SCHEMA cocina  AUTHORIZATION cocina;
 CREATE SCHEMA lealtad AUTHORIZATION lealtad;
