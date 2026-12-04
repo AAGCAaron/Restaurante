@@ -12,7 +12,7 @@ function CartMismatchBanner(props: {
 }) {
   const { customer, cart } = props
   const [isPending, setIsPending] = useState(false)
-  const [actionText, setActionText] = useState("Run transfer again")
+  const [actionText, setActionText] = useState("Intentar de nuevo")
 
   if (!customer || !!cart.customer_id) {
     return
@@ -21,28 +21,28 @@ function CartMismatchBanner(props: {
   const handleSubmit = async () => {
     try {
       setIsPending(true)
-      setActionText("Transferring..")
+      setActionText("Pasando la canasta…")
 
       await transferCart()
     } catch {
-      setActionText("Run transfer again")
+      setActionText("Intentar de nuevo")
       setIsPending(false)
     }
   }
 
   return (
-    <div className="flex items-center justify-center small:p-4 p-2 text-center bg-orange-300 small:gap-2 gap-1 text-sm mt-2 text-orange-800">
+    <div className="mt-0 flex items-center justify-center gap-1 border-b-2 border-pollos-carbon/10 bg-pollos-amarillo p-2 text-center text-sm text-pollos-carbon small:gap-2 small:p-3">
       <div className="flex flex-col small:flex-row small:gap-2 gap-1 items-center">
         <span className="flex items-center gap-1">
           <ExclamationCircleSolid className="inline" />
-          Something went wrong when we tried to transfer your cart
+          No pudimos pasar tu canasta a esta cuenta
         </span>
 
         <span>·</span>
 
         <Button
           variant="transparent"
-          className="hover:bg-transparent active:bg-transparent focus:bg-transparent disabled:text-orange-500 text-orange-950 p-0 bg-transparent"
+          className="bg-transparent p-0 font-semibold text-pollos-ladrillo underline hover:bg-transparent focus:bg-transparent active:bg-transparent disabled:text-pollos-carbon/40"
           size="base"
           disabled={isPending}
           onClick={handleSubmit}

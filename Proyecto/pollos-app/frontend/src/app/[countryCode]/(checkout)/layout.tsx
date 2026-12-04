@@ -1,6 +1,5 @@
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import ChevronDown from "@modules/common/icons/chevron-down"
-import MedusaCTA from "@modules/layout/components/medusa-cta"
 
 export default function CheckoutLayout({
   children,
@@ -8,35 +7,41 @@ export default function CheckoutLayout({
   children: React.ReactNode
 }) {
   return (
-    <div className="w-full bg-white relative small:min-h-screen">
-      <div className="h-16 bg-white border-b ">
-        <nav className="flex h-full items-center content-container justify-between">
-          <LocalizedClientLink
-            href="/cart"
-            className="text-small-semi text-ui-fg-base flex items-center gap-x-2 uppercase flex-1 basis-0"
-            data-testid="back-to-cart-link"
-          >
-            <ChevronDown className="rotate-90" size={16} />
-            <span className="mt-px hidden small:block txt-compact-plus text-ui-fg-subtle hover:text-ui-fg-base ">
-              Back to shopping cart
-            </span>
-            <span className="mt-px block small:hidden txt-compact-plus text-ui-fg-subtle hover:text-ui-fg-base">
-              Back
-            </span>
-          </LocalizedClientLink>
-          <LocalizedClientLink
-            href="/"
-            className="txt-compact-xlarge-plus text-ui-fg-subtle hover:text-ui-fg-base uppercase"
-            data-testid="store-link"
-          >
-            Medusa Store
-          </LocalizedClientLink>
-          <div className="flex-1 basis-0" />
-        </nav>
+    <div className="relative w-full bg-white small:min-h-screen">
+      {/*
+        El checkout conserva la misma barra que el resto: pagar es el momento
+        en que menos conviene que el cliente sienta que cambió de sitio. Solo
+        se le quitan el menú y la canasta, que aquí distraen.
+      */}
+      <div className="sobre-carbon">
+        <div className="h-16 bg-pollos-carbon">
+          <nav className="content-container flex h-full items-center justify-between">
+            <LocalizedClientLink
+              href="/cart"
+              className="flex min-h-[44px] flex-1 basis-0 items-center gap-x-1 text-small-semi uppercase text-white/70 transition-colors hover:text-pollos-amarillo"
+              data-testid="back-to-cart-link"
+            >
+              <ChevronDown className="rotate-90" size={16} />
+              <span className="hidden small:block">Volver a la canasta</span>
+              <span className="block small:hidden">Canasta</span>
+            </LocalizedClientLink>
+
+            <LocalizedClientLink
+              href="/"
+              className="rotulo text-[15px] text-pollos-amarillo transition-colors hover:text-pollos-amarillo-claro xsmall:text-[19px]"
+              data-testid="store-link"
+            >
+              Los Pollos Hermanos
+            </LocalizedClientLink>
+
+            <div className="flex-1 basis-0" />
+          </nav>
+        </div>
+        <div aria-hidden="true" className="cinta" />
       </div>
-      <div className="relative" data-testid="checkout-container">{children}</div>
-      <div className="py-4 w-full flex items-center justify-center">
-        <MedusaCTA />
+
+      <div className="relative" data-testid="checkout-container">
+        {children}
       </div>
     </div>
   )

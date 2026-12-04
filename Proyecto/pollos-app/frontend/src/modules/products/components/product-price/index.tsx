@@ -1,5 +1,3 @@
-import { clx } from "@medusajs/ui"
-
 import { getProductPrice } from "@lib/util/get-product-price"
 import { HttpTypes } from "@medusajs/types"
 
@@ -18,17 +16,17 @@ export default function ProductPrice({
   const selectedPrice = variant ? variantPrice : cheapestPrice
 
   if (!selectedPrice) {
-    return <div className="block w-32 h-9 bg-gray-100 animate-pulse" />
+    return <div className="block h-9 w-32 animate-pulse rounded bg-pollos-masa" />
   }
 
   return (
-    <div className="flex flex-col text-ui-fg-base">
-      <span
-        className={clx("text-xl-semi", {
-          "text-ui-fg-interactive": selectedPrice.price_type === "sale",
-        })}
-      >
-        {!variant && "From "}
+    <div className="flex flex-col text-pollos-carbon">
+      <span className="font-mono text-[26px] font-medium leading-none text-pollos-rojo">
+        {!variant && (
+          <span className="mr-1 align-middle font-sans text-[13px] font-normal uppercase tracking-[0.08em] text-pollos-carbon/50">
+            Desde
+          </span>
+        )}
         <span
           data-testid="product-price"
           data-value={selectedPrice.calculated_price_number}
@@ -38,8 +36,8 @@ export default function ProductPrice({
       </span>
       {selectedPrice.price_type === "sale" && (
         <>
-          <p>
-            <span className="text-ui-fg-subtle">Original: </span>
+          <p className="mt-2 font-mono text-small-regular">
+            <span className="text-pollos-carbon/55">Antes: </span>
             <span
               className="line-through"
               data-testid="original-product-price"
@@ -48,7 +46,7 @@ export default function ProductPrice({
               {selectedPrice.original_price}
             </span>
           </p>
-          <span className="text-ui-fg-interactive">
+          <span className="mt-1 w-fit rounded bg-pollos-amarillo px-2 py-0.5 font-mono text-[11px] font-medium text-pollos-carbon">
             -{selectedPrice.percentage_diff}%
           </span>
         </>

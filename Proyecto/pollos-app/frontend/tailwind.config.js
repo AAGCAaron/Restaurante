@@ -21,18 +21,32 @@ module.exports = {
         padding: "padding-top padding-right padding-bottom padding-left",
       },
       colors: {
+        // Paleta de marca. El amarillo y el rojo son los de Los Pollos
+        // Hermanos; el resto se derivó de ellos para que el conjunto sea
+        // cálido (papel encerado, empanizado) y no gris de dashboard.
+        pollos: {
+          amarillo: "#FFC700",
+          "amarillo-claro": "#FFE25C",
+          rojo: "#B01E28",
+          ladrillo: "#7E1319",
+          carbon: "#14110F",
+          grafito: "#2A2522",
+          papel: "#FFFCF4",
+          masa: "#EFE3C8",
+          verde: "#2F6B3A",
+        },
         grey: {
           0: "#FFFFFF",
-          5: "#F9FAFB",
-          10: "#F3F4F6",
-          20: "#E5E7EB",
-          30: "#D1D5DB",
-          40: "#9CA3AF",
-          50: "#6B7280",
-          60: "#4B5563",
-          70: "#374151",
-          80: "#1F2937",
-          90: "#111827",
+          5: "#FBF6EA",
+          10: "#F4EBD7",
+          20: "#E3D7BE",
+          30: "#CBB994",
+          40: "#A4947A",
+          50: "#7A6E64",
+          60: "#5C534B",
+          70: "#4A423C",
+          80: "#2A2522",
+          90: "#14110F",
         },
       },
       borderRadius: {
@@ -59,16 +73,37 @@ module.exports = {
         "3xl": "2rem",
       },
       fontFamily: {
+        // Archivo Black rotula; Archivo (misma superfamilia) lee; Roboto Mono
+        // es para datos de ticket: precios, folios, cantidades, tiempos.
         sans: [
-          "Inter",
+          "var(--font-archivo)",
           "-apple-system",
           "BlinkMacSystemFont",
           "Segoe UI",
           "Roboto",
           "Helvetica Neue",
-          "Ubuntu",
           "sans-serif",
         ],
+        display: [
+          "var(--font-archivo-black)",
+          "Impact",
+          "Haettenschweiler",
+          "Arial Black",
+          "sans-serif",
+        ],
+        mono: [
+          "var(--font-roboto-mono)",
+          "ui-monospace",
+          "SFMono-Regular",
+          "Menlo",
+          "monospace",
+        ],
+      },
+      boxShadow: {
+        // Sombras duras, de cartel impreso, en vez del difuminado de SaaS.
+        carta: "0 2px 0 0 rgba(20, 17, 15, 0.10)",
+        "carta-hover": "0 6px 0 0 #B01E28",
+        rotulo: "0 3px 0 0 #7E1319",
       },
       keyframes: {
         ring: {
@@ -76,52 +111,27 @@ module.exports = {
           "100%": { transform: "rotate(360deg)" },
         },
         "fade-in-right": {
-          "0%": {
-            opacity: "0",
-            transform: "translateX(10px)",
-          },
-          "100%": {
-            opacity: "1",
-            transform: "translateX(0)",
-          },
+          "0%": { opacity: "0", transform: "translateX(10px)" },
+          "100%": { opacity: "1", transform: "translateX(0)" },
         },
         "fade-in-top": {
-          "0%": {
-            opacity: "0",
-            transform: "translateY(-10px)",
-          },
-          "100%": {
-            opacity: "1",
-            transform: "translateY(0)",
-          },
+          "0%": { opacity: "0", transform: "translateY(-10px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
         },
         "fade-out-top": {
-          "0%": {
-            height: "100%",
-          },
-          "99%": {
-            height: "0",
-          },
-          "100%": {
-            visibility: "hidden",
-          },
+          "0%": { height: "100%" },
+          "99%": { height: "0" },
+          "100%": { visibility: "hidden" },
         },
         "accordion-slide-up": {
           "0%": {
             height: "var(--radix-accordion-content-height)",
             opacity: "1",
           },
-          "100%": {
-            height: "0",
-            opacity: "0",
-          },
+          "100%": { height: "0", opacity: "0" },
         },
         "accordion-slide-down": {
-          "0%": {
-            "min-height": "0",
-            "max-height": "0",
-            opacity: "0",
-          },
+          "0%": { "min-height": "0", "max-height": "0", opacity: "0" },
           "100%": {
             "min-height": "var(--radix-accordion-content-height)",
             "max-height": "none",
@@ -140,6 +150,16 @@ module.exports = {
           "0%": { transform: "translateY(-100%)" },
           "100%": { transform: "translateY(0)" },
         },
+        // Secuencia de entrada del rótulo: el texto sube y el sello cae.
+        sube: {
+          "0%": { opacity: "0", transform: "translateY(18px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+        sello: {
+          "0%": { opacity: "0", transform: "rotate(-7deg) scale(1.35)" },
+          "60%": { opacity: "1" },
+          "100%": { opacity: "1", transform: "rotate(-7deg) scale(1)" },
+        },
       },
       animation: {
         ring: "ring 2.2s cubic-bezier(0.5, 0, 0.5, 1) infinite",
@@ -155,6 +175,8 @@ module.exports = {
         enter: "enter 200ms ease-out",
         "slide-in": "slide-in 1.2s cubic-bezier(.41,.73,.51,1.02)",
         leave: "leave 150ms ease-in forwards",
+        sube: "sube 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards",
+        sello: "sello 420ms cubic-bezier(0.34, 1.56, 0.64, 1) 420ms backwards",
       },
     },
   },

@@ -2,6 +2,103 @@
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
 
+/*
+ * Los Pollos Hermanos — capa de marca.
+ *
+ * @medusajs/ui-preset define sus colores como variables CSS (--fg-base,
+ * --bg-subtle, --button-inverted, ...) que todos los componentes de
+ * @medusajs/ui consumen. Reasignarlas aquí vuelve a pintar la tienda
+ * completa (carrito, checkout, cuenta) con la paleta de la marca sin tocar
+ * cada componente. Es el punto de mayor apalancamiento del tema.
+ */
+@layer base {
+  :root {
+    /* Neutros cálidos: papel encerado y empanizado, no gris de dashboard. */
+    --bg-base: #ffffff;
+    --bg-base-hover: #fbf6ea;
+    --bg-base-pressed: #f4ebd7;
+    --bg-subtle: #fbf6ea;
+    --bg-subtle-hover: #f4ebd7;
+    --bg-subtle-pressed: #e3d7be;
+    --bg-component: #f6efdf;
+    --bg-component-hover: #efe3c8;
+    --bg-component-pressed: #e3d7be;
+    --bg-field: #fffdf7;
+    --bg-field-hover: #fbf6ea;
+    --bg-field-component: #fffdf7;
+    --bg-field-component-hover: #fbf6ea;
+    --bg-disabled: #f4ebd7;
+    --bg-overlay: rgba(20, 17, 15, 0.55);
+    --bg-highlight: #fff6d6;
+    --bg-highlight-hover: #ffeeb0;
+
+    --fg-base: #14110f;
+    --fg-subtle: #4a423c;
+    --fg-muted: #7a6e64;
+    --fg-disabled: #a4947a;
+    --fg-on-color: #ffffff;
+    --fg-on-inverted: #ffffff;
+
+    --border-base: #e3d7be;
+    --border-strong: #cbb994;
+    --border-menu-top: #e3d7be;
+    --border-menu-bot: #ffffff;
+
+    /* Lo accionable es rojo de marca: botones primarios, enlaces, focos. */
+    --button-inverted: #b01e28;
+    --button-inverted-hover: #9a1620;
+    --button-inverted-pressed: #7e1319;
+    --bg-interactive: #b01e28;
+    --fg-interactive: #b01e28;
+    --fg-interactive-hover: #7e1319;
+    --border-interactive: #b01e28;
+    --buttons-inverted: 0 0 0 1px #7e1319,
+      0 1px 0 0 rgba(255, 255, 255, 0.18) inset;
+    --buttons-inverted-focus: 0 0 0 1px #7e1319,
+      0 0 0 2px #fffcf4, 0 0 0 5px rgba(176, 30, 40, 0.45);
+    --borders-interactive-with-shadow: 0 0 0 1px #b01e28;
+    --borders-interactive-with-focus: 0 0 0 1px #b01e28, 0 0 0 2px #fffcf4,
+      0 0 0 5px rgba(176, 30, 40, 0.45);
+    --borders-interactive-with-active: 0 0 0 1px #b01e28,
+      0 0 0 4px rgba(176, 30, 40, 0.2);
+    --borders-focus: 0 0 0 2px #fffcf4, 0 0 0 5px rgba(176, 30, 40, 0.45);
+
+    /* Sombras de cartel: planas y duras, sin el difuminado de SaaS. */
+    --elevation-card-rest: 0 0 0 1px rgba(20, 17, 15, 0.08),
+      0 2px 0 0 rgba(20, 17, 15, 0.06);
+    --elevation-card-hover: 0 0 0 1px rgba(20, 17, 15, 0.14),
+      0 4px 0 0 rgba(20, 17, 15, 0.1);
+    --borders-base: 0 0 0 1px rgba(20, 17, 15, 0.1);
+    --buttons-neutral: 0 0 0 1px rgba(20, 17, 15, 0.12),
+      0 1px 0 0 rgba(20, 17, 15, 0.06);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-pollos-papel text-pollos-carbon antialiased;
+  }
+
+  /* Piso de accesibilidad: el foco siempre se ve, y sobre el pizarrón
+     cambia a amarillo para no perder contraste. */
+  :focus-visible {
+    outline: 3px solid #b01e28;
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  .sobre-carbon :focus-visible {
+    outline-color: #ffc700;
+  }
+
+  ::selection {
+    background-color: #ffc700;
+    color: #14110f;
+  }
+}
+
 @layer utilities {
   /* Chrome, Safari and Opera */
   .no-scrollbar::-webkit-scrollbar {
@@ -35,9 +132,9 @@
   select:-webkit-autofill,
   select:-webkit-autofill:hover,
   select:-webkit-autofill:focus {
-    border: 1px solid #212121;
-    -webkit-text-fill-color: #212121;
-    -webkit-box-shadow: 0 0 0px 1000px #fff inset;
+    border: 1px solid #e3d7be;
+    -webkit-text-fill-color: #14110f;
+    -webkit-box-shadow: 0 0 0px 1000px #fffdf7 inset;
     transition: background-color 5000s ease-in-out 0s;
   }
 
@@ -51,11 +148,54 @@
 
 @layer components {
   .content-container {
-    @apply max-w-[1440px] w-full mx-auto px-6;
+    @apply max-w-[1200px] w-full mx-auto px-4 xsmall:px-6 small:px-8;
   }
 
-  .contrast-btn {
-    @apply px-4 py-2 border border-black rounded-full hover:bg-black hover:text-white transition-colors duration-200 ease-in;
+  /*
+   * LA CINTA — el elemento firma.
+   *
+   * Es la banda de chevrones rojo/amarillo de una caja de pollo frito,
+   * dibujada con dos degradados espejeados: la mitad de arriba inclina a un
+   * lado, la de abajo al otro. Sin imágenes, sin SVG. Aparece exactamente
+   * dos veces en la página (bajo la barra y sobre el pie) porque es el
+   * remate de la marca, no un adorno repetible.
+   */
+  .cinta {
+    height: 12px;
+    background-image: repeating-linear-gradient(
+        115deg,
+        #b01e28 0 13px,
+        #ffc700 13px 26px
+      ),
+      repeating-linear-gradient(65deg, #b01e28 0 13px, #ffc700 13px 26px);
+    background-size: 100% 6px, 100% 6px;
+    background-position: 0 0, 0 6px;
+    background-repeat: no-repeat;
+  }
+
+  /* Rótulo extruido: el nombre pintado sobre lámina. */
+  .rotulo {
+    @apply font-display uppercase tracking-[0.055em] leading-none;
+    text-shadow: 2px 2px 0 #7e1319;
+  }
+
+  /* Papel encerado: trama diagonal tenue para los huecos sin foto. */
+  .papel-encerado {
+    background-color: #efe3c8;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgba(20, 17, 15, 0.045) 0 2px,
+      transparent 2px 11px
+    );
+  }
+
+  /* Encabezado de sección del menú: regla amarilla de pizarrón. */
+  .regla-menu {
+    @apply border-b-[3px] border-pollos-amarillo;
+  }
+
+  .eyebrow {
+    @apply font-mono text-[10px] uppercase tracking-[0.2em];
   }
 
   .text-xsmall-regular {
@@ -108,5 +248,21 @@
 
   .text-3xl-semi {
     @apply text-[32px] leading-[44px] font-semibold;
+  }
+
+  .contrast-btn {
+    @apply px-4 py-2 border border-pollos-carbon rounded-full hover:bg-pollos-carbon hover:text-white transition-colors duration-200 ease-in;
+  }
+}
+
+/* La secuencia de entrada es un gusto, no un requisito. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

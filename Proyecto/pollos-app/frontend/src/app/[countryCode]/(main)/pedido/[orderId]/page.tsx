@@ -4,7 +4,6 @@
 // Demo 3: cuando svc-cocina responde 500 por CHAOS_ERROR_RATE, aquí se ve el
 // error y en Grafana aparece la alerta, el log y la traza.
 import { Metadata } from "next"
-import { Heading, Text, Badge } from "@medusajs/ui"
 import { logger } from "@lib/logger"
 
 // Kaniko construye sin backend vivo y el estado cambia a cada minuto.
@@ -76,29 +75,39 @@ export default async function PaginaPedido({
   const { orderId } = await params
   const comanda = await obtenerComanda(orderId)
 
+  // Los dos estados que no son el camino feliz también tienen que verse
+  // intencionales: explican qué pasó y qué sigue, no solo que falló.
   if (comanda === "error") {
     return (
-      <div className="content-container py-12">
-        <Heading level="h1" className="text-2xl-semi mb-4">
+      <div className="content-container max-w-2xl py-14">
+        <p className="eyebrow text-pollos-rojo">La cocina no responde</p>
+        <h1 className="mt-2 font-display text-[26px] uppercase leading-[1.05] small:text-[32px]">
           No pudimos consultar tu pedido
-        </Heading>
-        <Text className="text-ui-fg-subtle">
-          El servicio de cocina no está respondiendo. Vuelve a intentarlo en unos
-          segundos; tu pedido sigue registrado.
-        </Text>
+        </h1>
+        <p className="mt-4 leading-relaxed text-pollos-carbon/70">
+          Vuelve a intentarlo en unos segundos. Tu pedido sigue registrado: no
+          se perdió ni se duplicó.
+        </p>
+        <p className="mt-6 font-mono text-[12px] text-pollos-carbon/50">
+          Pedido {orderId}
+        </p>
       </div>
     )
   }
 
   if (!comanda) {
     return (
-      <div className="content-container py-12">
-        <Heading level="h1" className="text-2xl-semi mb-4">
+      <div className="content-container max-w-2xl py-14">
+        <p className="eyebrow text-pollos-rojo">Sin resultados</p>
+        <h1 className="mt-2 font-display text-[26px] uppercase leading-[1.05] small:text-[32px]">
           No encontramos ese pedido
-        </Heading>
-        <Text className="text-ui-fg-subtle">
-          Revisa el número de pedido: <span className="font-mono">{orderId}</span>
-        </Text>
+        </h1>
+        <p className="mt-4 leading-relaxed text-pollos-carbon/70">
+          Revisa el número; lo encuentras en el correo de confirmación.
+        </p>
+        <p className="mt-6 font-mono text-[12px] text-pollos-carbon/50">
+          Buscamos: {orderId}
+        </p>
       </div>
     )
   }
@@ -106,41 +115,90 @@ export default async function PaginaPedido({
   const pasoActual = PASOS.indexOf(comanda.estado)
 
   return (
-    <div className="content-container py-12 max-w-3xl">
-      <Heading level="h1" className="text-2xl-semi mb-2">
+    <div className="content-container max-w-2xl py-14">
+      <p className="eyebrow text-pollos-rojo">{TEXTO[comanda.estado]}</p>
+      <h1 className="mt-2 font-display text-[26px] uppercase leading-[1.05] small:text-[32px]">
         Tu pedido va en camino
-      </Heading>
-      <Text className="text-ui-fg-subtle mb-8 font-mono text-sm">{comanda.orderId}</Text>
+      </h1>
+      <p className="mt-2 font-mono text-[12px] text-pollos-carbon/50">
+        Pedido {comanda.orderId}
+      </p>
 
-      <ol className="flex flex-col gap-4">
-        {PASOS.map((paso, i) => (
-          <li key={paso} className="flex items-center gap-4">
-            <span
-              className={
-                i <= pasoActual
-                  ? "h-3 w-3 rounded-full bg-ui-fg-base"
-                  : "h-3 w-3 rounded-full bg-ui-border-base"
-              }
-            />
-            <Text className={i <= pasoActual ? "font-semibold" : "text-ui-fg-muted"}>
-              {TEXTO[paso]}
-            </Text>
-            {i === pasoActual && <Badge color="green">Ahora</Badge>}
-          </li>
-        ))}
+      {/*
+        El avance es una secuencia real, así que aquí la numeración sí dice
+        algo: el paso en curso lleva el amarillo del rótulo y los anteriores
+        quedan en carbón. La línea que los une es lo que vuelve legible de un
+        vistazo cuánto falta.
+      */}
+      <ol className="mt-10 flex flex-col">
+        {PASOS.map((paso, i) => {
+          const hecho = i < pasoActual
+          const actual = i === pasoActual
+          const ultimo = i === PASOS.length - 1
+
+          return (
+            <li key={paso} className="flex gap-4">
+              <div className="flex flex-col items-center">
+                <span
+                  className={
+                    actual
+                      ? "flex h-7 w-7 items-center justify-center rounded-full bg-pollos-amarillo font-mono text-[12px] font-medium text-pollos-carbon ring-4 ring-pollos-amarillo/25"
+                      : hecho
+                      ? "flex h-7 w-7 items-center justify-center rounded-full bg-pollos-carbon font-mono text-[12px] text-pollos-amarillo"
+                      : "flex h-7 w-7 items-center justify-center rounded-full border-2 border-pollos-carbon/25 font-mono text-[12px] text-pollos-carbon/65"
+                  }
+                >
+                  {i + 1}
+                </span>
+                {!ultimo && (
+                  <span
+                    aria-hidden="true"
+                    className={
+                      hecho
+                        ? "my-1 w-[2px] flex-1 bg-pollos-carbon"
+                        : "my-1 w-[2px] flex-1 bg-pollos-carbon/10"
+                    }
+                  />
+                )}
+              </div>
+
+              <div className={ultimo ? "pb-0 pt-0.5" : "pb-7 pt-0.5"}>
+                <p
+                  className={
+                    actual
+                      ? "font-display text-[14px] uppercase tracking-[0.03em]"
+                      : hecho
+                      ? "text-pollos-carbon/75"
+                      : "text-pollos-carbon/65"
+                  }
+                >
+                  {TEXTO[paso]}
+                </p>
+                {actual && (
+                  <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.12em] text-pollos-rojo">
+                    Vamos aquí
+                  </p>
+                )}
+              </div>
+            </li>
+          )
+        })}
       </ol>
 
       {comanda.platillos?.length ? (
-        <div className="mt-10">
-          <Heading level="h2" className="text-xl-semi mb-3">
+        // La comanda, con la forma de un ticket: cantidad en mono a la
+        // izquierda, platillo a la derecha.
+        <div className="mt-12 overflow-hidden rounded-xl border-2 border-pollos-carbon/10 bg-white shadow-carta">
+          <h2 className="border-b-2 border-pollos-carbon bg-pollos-masa px-4 py-3 font-display text-[13px] uppercase tracking-[0.05em]">
             Lo que pediste
-          </Heading>
-          <ul className="flex flex-col gap-1">
-            {comanda.platillos.map((p, i) => (
-              <li key={i}>
-                <Text>
-                  {p.cantidad} × {p.nombre}
-                </Text>
+          </h2>
+          <ul className="divide-y divide-pollos-carbon/10">
+            {comanda.platillos.map((pl, i) => (
+              <li key={i} className="flex items-baseline gap-4 px-4 py-3">
+                <span className="w-9 shrink-0 font-mono text-[13px] font-medium text-pollos-rojo">
+                  {pl.cantidad}&times;
+                </span>
+                <span>{pl.nombre}</span>
               </li>
             ))}
           </ul>

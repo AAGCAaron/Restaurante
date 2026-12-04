@@ -4,8 +4,8 @@ import { SortOptions } from "@modules/store/components/refinement-list/sort-prod
 import StoreTemplate from "@modules/store/templates"
 
 export const metadata: Metadata = {
-  title: "Store",
-  description: "Explore all of our products.",
+  title: "El menú",
+  description: "Entradas, platos fuertes, bebidas y postres. El menú completo.",
 }
 
 type Params = {

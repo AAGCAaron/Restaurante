@@ -2,21 +2,23 @@
 
 import { Popover, PopoverPanel, Transition } from "@headlessui/react"
 import { ArrowRightMini, XMark } from "@medusajs/icons"
-import { Text, clx, useToggleState } from "@medusajs/ui"
+import { clx, useToggleState } from "@medusajs/ui"
 import { Fragment } from "react"
 
+import { Locale } from "@lib/data/locales"
+import { HttpTypes } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import CountrySelect from "../country-select"
 import LanguageSelect from "../language-select"
-import { HttpTypes } from "@medusajs/types"
-import { Locale } from "@lib/data/locales"
 
-const SideMenuItems = {
-  Home: "/",
-  Store: "/store",
-  Account: "/account",
-  Cart: "/cart",
-}
+// El testid se conserva en inglés porque las pruebas e2e ya lo usan; lo que
+// cambia es la etiqueta que lee el cliente.
+const ENTRADAS_MENU = [
+  { etiqueta: "Inicio", href: "/", testid: "home" },
+  { etiqueta: "El menú", href: "/store", testid: "store" },
+  { etiqueta: "Mi cuenta", href: "/account", testid: "account" },
+  { etiqueta: "Mi canasta", href: "/cart", testid: "cart" },
+]
 
 type SideMenuProps = {
   regions: HttpTypes.StoreRegion[] | null
@@ -30,22 +32,27 @@ const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
 
   return (
     <div className="h-full">
-      <div className="flex items-center h-full">
-        <Popover className="h-full flex">
+      <div className="flex h-full items-center">
+        <Popover className="flex h-full">
           {({ open, close }) => (
             <>
               <div className="relative flex h-full">
                 <Popover.Button
                   data-testid="nav-menu-button"
-                  className="relative h-full flex items-center transition-all ease-out duration-200 focus:outline-none hover:text-ui-fg-base"
+                  className="relative flex h-full min-h-[44px] items-center gap-x-2 text-white/70 transition-colors duration-200 ease-out hover:text-pollos-amarillo focus:outline-none"
                 >
-                  Menu
+                  <span aria-hidden="true" className="flex flex-col gap-[3px]">
+                    <span className="block h-[2px] w-[18px] bg-current" />
+                    <span className="block h-[2px] w-[18px] bg-current" />
+                    <span className="block h-[2px] w-[13px] bg-current" />
+                  </span>
+                  <span className="hidden xsmall:inline">Menú</span>
                 </Popover.Button>
               </div>
 
               {open && (
                 <div
-                  className="fixed inset-0 z-[50] bg-black/0 pointer-events-auto"
+                  className="pointer-events-auto fixed inset-0 z-[50] bg-pollos-carbon/40"
                   onClick={close}
                   data-testid="side-menu-backdrop"
                 />
@@ -55,39 +62,47 @@ const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
                 show={open}
                 as={Fragment}
                 enter="transition ease-out duration-150"
-                enterFrom="opacity-0"
-                enterTo="opacity-100 backdrop-blur-2xl"
+                enterFrom="opacity-0 -translate-x-2"
+                enterTo="opacity-100 translate-x-0"
                 leave="transition ease-in duration-150"
-                leaveFrom="opacity-100 backdrop-blur-2xl"
-                leaveTo="opacity-0"
+                leaveFrom="opacity-100 translate-x-0"
+                leaveTo="opacity-0 -translate-x-2"
               >
-                <PopoverPanel className="flex flex-col absolute w-full pr-4 sm:pr-0 sm:w-1/3 2xl:w-1/4 sm:min-w-min h-[calc(100vh-1rem)] z-[51] inset-x-0 text-sm text-ui-fg-on-color m-2 backdrop-blur-2xl">
+                <PopoverPanel className="sobre-carbon fixed inset-y-0 left-0 z-[51] flex h-screen w-[86vw] max-w-[380px] flex-col text-sm text-white">
                   <div
                     data-testid="nav-menu-popup"
-                    className="flex flex-col h-full bg-[rgba(3,7,18,0.5)] rounded-rounded justify-between p-6"
+                    className="flex h-full flex-col justify-between overflow-y-auto border-r-[3px] border-pollos-amarillo bg-pollos-carbon p-6"
                   >
-                    <div className="flex justify-end" id="xmark">
-                      <button data-testid="close-menu-button" onClick={close}>
+                    <div className="flex items-center justify-between">
+                      <span className="rotulo text-[15px] text-pollos-amarillo">
+                        Los Pollos Hermanos
+                      </span>
+                      <button
+                        data-testid="close-menu-button"
+                        onClick={close}
+                        aria-label="Cerrar el menú"
+                        className="flex h-11 w-11 items-center justify-center rounded-lg text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+                      >
                         <XMark />
                       </button>
                     </div>
-                    <ul className="flex flex-col gap-6 items-start justify-start">
-                      {Object.entries(SideMenuItems).map(([name, href]) => {
-                        return (
-                          <li key={name}>
-                            <LocalizedClientLink
-                              href={href}
-                              className="text-3xl leading-10 hover:text-ui-fg-disabled"
-                              onClick={close}
-                              data-testid={`${name.toLowerCase()}-link`}
-                            >
-                              {name}
-                            </LocalizedClientLink>
-                          </li>
-                        )
-                      })}
+
+                    <ul className="flex flex-col items-start justify-start gap-5 py-10">
+                      {ENTRADAS_MENU.map(({ etiqueta, href, testid }) => (
+                        <li key={testid}>
+                          <LocalizedClientLink
+                            href={href}
+                            className="font-display text-[26px] uppercase leading-none tracking-[0.01em] text-white transition-colors hover:text-pollos-amarillo"
+                            onClick={close}
+                            data-testid={`${testid}-link`}
+                          >
+                            {etiqueta}
+                          </LocalizedClientLink>
+                        </li>
+                      ))}
                     </ul>
-                    <div className="flex flex-col gap-y-6">
+
+                    <div className="flex flex-col gap-y-5 border-t border-white/10 pt-6 text-white/60">
                       {!!locales?.length && (
                         <div
                           className="flex justify-between"
@@ -125,10 +140,10 @@ const SideMenu = ({ regions, locales, currentLocale }: SideMenuProps) => {
                           )}
                         />
                       </div>
-                      <Text className="flex justify-between txt-compact-small">
-                        © {new Date().getFullYear()} Medusa Store. All rights
-                        reserved.
-                      </Text>
+                      <p className="font-mono text-[10px] leading-relaxed text-white/40">
+                        © {new Date().getFullYear()} Los Pollos Hermanos ·
+                        Proyecto académico, Facultad de Ingeniería, UNAM.
+                      </p>
                     </div>
                   </div>
                 </PopoverPanel>
