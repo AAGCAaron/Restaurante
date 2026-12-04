@@ -6,7 +6,7 @@
 //   GET /health?ready=1   -> proceso + PostgreSQL
 //   GET /metrics          -> Prometheus
 import Fastify, { LogController } from "fastify";
-import { crearPool, inicializarEsquema, conexionViva } from "./db.js";
+import { crearPool, esperarBaseDeDatos, inicializarEsquema, conexionViva } from "./db.js";
 import { registrarRutasComandas } from "./comandas.js";
 import { registry, observarPeticion, registrarLectorDePendientes } from "./metrics.js";
 import { opcionesLogger, SERVICIO } from "./log.js";
@@ -89,6 +89,7 @@ export function construirServidor(pool) {
 
 export async function iniciar() {
   const pool = crearPool();
+  await esperarBaseDeDatos(pool);
   await inicializarEsquema(pool);
   registrarLectorDePendientes(pool);
 
