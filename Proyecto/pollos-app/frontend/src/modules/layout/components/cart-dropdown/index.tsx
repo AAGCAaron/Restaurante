@@ -80,12 +80,22 @@ const CartDropdown = ({
       onMouseLeave={close}
     >
       <Popover className="relative h-full">
-        <PopoverButton className="h-full">
+        <PopoverButton className="flex h-full items-center">
           <LocalizedClientLink
-            className="hover:text-ui-fg-base"
+            className="flex min-h-[40px] items-center gap-x-2 rounded-lg bg-pollos-rojo px-4 font-mono text-[12px] font-medium text-white shadow-rotulo transition-colors hover:bg-[#9a1620]"
             href="/cart"
             data-testid="nav-cart-link"
-          >{`Cart (${totalItems})`}</LocalizedClientLink>
+          >
+            <span>Canasta ({totalItems})</span>
+            {totalItems > 0 && (
+              <span className="border-l border-white/30 pl-2 text-pollos-amarillo">
+                {convertToLocale({
+                  amount: subtotal,
+                  currency_code: cartState?.currency_code ?? "mxn",
+                })}
+              </span>
+            )}
+          </LocalizedClientLink>
         </PopoverButton>
         <Transition
           show={cartDropdownOpen}
@@ -99,11 +109,16 @@ const CartDropdown = ({
         >
           <PopoverPanel
             static
-            className="hidden small:block absolute top-[calc(100%+1px)] right-0 bg-white border-x border-b border-gray-200 w-[420px] text-ui-fg-base"
+            className="absolute right-0 top-[calc(100%+12px)] hidden w-[420px] overflow-hidden rounded-xl border-2 border-pollos-carbon bg-white text-ui-fg-base shadow-[0_10px_0_-2px_rgba(20,17,15,0.18)] small:block"
             data-testid="nav-cart-dropdown"
           >
-            <div className="p-4 flex items-center justify-center">
-              <h3 className="text-large-semi">Cart</h3>
+            <div className="flex items-center justify-between border-b-2 border-pollos-carbon bg-pollos-masa px-4 py-3">
+              <h3 className="font-display text-[13px] uppercase tracking-[0.05em]">
+                Tu canasta
+              </h3>
+              <span className="font-mono text-[11px] text-pollos-carbon/60">
+                {totalItems} {totalItems === 1 ? "platillo" : "platillos"}
+              </span>
             </div>
             {cartState && cartState.items?.length ? (
               <>
@@ -151,7 +166,9 @@ const CartDropdown = ({
                                   data-testid="cart-item-quantity"
                                   data-value={item.quantity}
                                 >
-                                  Quantity: {item.quantity}
+                                  <span className="font-mono text-[11px] text-pollos-carbon/60">
+                                    Cantidad: {item.quantity}
+                                  </span>
                                 </span>
                               </div>
                               <div className="flex justify-end">
@@ -168,7 +185,7 @@ const CartDropdown = ({
                             className="mt-1"
                             data-testid="cart-item-remove-button"
                           >
-                            Remove
+                            Quitar
                           </DeleteButton>
                         </div>
                       </div>
@@ -178,10 +195,10 @@ const CartDropdown = ({
                   <div className="flex items-center justify-between">
                     <span className="text-ui-fg-base font-semibold">
                       Subtotal{" "}
-                      <span className="font-normal">(excl. taxes)</span>
+                      <span className="font-normal">(sin impuestos)</span>
                     </span>
                     <span
-                      className="text-large-semi"
+                      className="font-mono text-large-semi"
                       data-testid="cart-subtotal"
                       data-value={subtotal}
                     >
@@ -197,7 +214,7 @@ const CartDropdown = ({
                       size="large"
                       data-testid="go-to-cart-button"
                     >
-                      Go to cart
+                      Ir a la canasta
                     </Button>
                   </LocalizedClientLink>
                 </div>
@@ -205,15 +222,17 @@ const CartDropdown = ({
             ) : (
               <div>
                 <div className="flex py-16 flex-col gap-y-4 items-center justify-center">
-                  <div className="bg-gray-900 text-small-regular flex items-center justify-center w-6 h-6 rounded-full text-white">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-pollos-carbon font-mono text-small-regular text-pollos-amarillo">
                     <span>0</span>
                   </div>
-                  <span>Your shopping bag is empty.</span>
+                  <span className="text-pollos-carbon/70">
+                    Tu canasta está vacía.
+                  </span>
                   <div>
                     <LocalizedClientLink href="/store">
                       <>
-                        <span className="sr-only">Go to all products page</span>
-                        <Button onClick={close}>Explore products</Button>
+                        <span className="sr-only">Ir al menú completo</span>
+                        <Button onClick={close}>Ver el menú</Button>
                       </>
                     </LocalizedClientLink>
                   </div>

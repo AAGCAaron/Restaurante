@@ -13,15 +13,15 @@ type SortProductsProps = {
 const sortOptions = [
   {
     value: "created_at",
-    label: "Latest Arrivals",
+    label: "Como en la carta",
   },
   {
     value: "price_asc",
-    label: "Price: Low -> High",
+    label: "Precio: de menor a mayor",
   },
   {
     value: "price_desc",
-    label: "Price: High -> Low",
+    label: "Precio: de mayor a menor",
   },
 ]
 
@@ -36,7 +36,7 @@ const SortProducts = ({
 
   return (
     <FilterRadioGroup
-      title="Sort by"
+      title="Ordenar por"
       items={sortOptions}
       value={sortBy}
       handleChange={handleChange}

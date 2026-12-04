@@ -1,8 +1,8 @@
 import { Suspense } from "react"
 
-import { listRegions } from "@lib/data/regions"
-import { listLocales } from "@lib/data/locales"
 import { getLocale } from "@lib/data/locale-actions"
+import { listLocales } from "@lib/data/locales"
+import { listRegions } from "@lib/data/regions"
 import { StoreRegion } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import CartButton from "@modules/layout/components/cart-button"
@@ -16,43 +16,43 @@ export default async function Nav() {
   ])
 
   return (
-    <div className="sticky top-0 inset-x-0 z-50 group">
-      <header className="relative h-16 mx-auto border-b duration-200 bg-white border-ui-border-base">
-        <nav className="content-container txt-xsmall-plus text-ui-fg-subtle flex items-center justify-between w-full h-full text-small-regular">
-          <div className="flex-1 basis-0 h-full flex items-center">
-            <div className="h-full">
-              <SideMenu regions={regions} locales={locales} currentLocale={currentLocale} />
-            </div>
+    <div className="sobre-carbon sticky inset-x-0 top-0 z-50 group">
+      <header className="relative mx-auto h-16 bg-pollos-carbon">
+        <nav className="content-container flex h-full w-full items-center justify-between text-small-regular text-white/70">
+          <div className="flex h-full flex-1 basis-0 items-center">
+            <SideMenu
+              regions={regions}
+              locales={locales}
+              currentLocale={currentLocale}
+            />
           </div>
 
-          <div className="flex items-center h-full">
+          <div className="flex h-full items-center">
             <LocalizedClientLink
               href="/"
-              className="txt-compact-xlarge-plus hover:text-ui-fg-base uppercase"
+              className="rotulo text-[15px] text-pollos-amarillo transition-colors hover:text-pollos-amarillo-claro xsmall:text-[19px]"
               data-testid="nav-store-link"
             >
-              Medusa Store
+              Los Pollos Hermanos
             </LocalizedClientLink>
           </div>
 
-          <div className="flex items-center gap-x-6 h-full flex-1 basis-0 justify-end">
-            <div className="hidden small:flex items-center gap-x-6 h-full">
-              <LocalizedClientLink
-                className="hover:text-ui-fg-base"
-                href="/account"
-                data-testid="nav-account-link"
-              >
-                Account
-              </LocalizedClientLink>
-            </div>
+          <div className="flex h-full flex-1 basis-0 items-center justify-end gap-x-5">
+            <LocalizedClientLink
+              className="hidden items-center transition-colors hover:text-pollos-amarillo small:flex"
+              href="/account"
+              data-testid="nav-account-link"
+            >
+              Mi cuenta
+            </LocalizedClientLink>
             <Suspense
               fallback={
                 <LocalizedClientLink
-                  className="hover:text-ui-fg-base flex gap-2"
+                  className="flex min-h-[40px] items-center rounded-lg bg-pollos-rojo px-4 font-mono text-[12px] font-medium text-white"
                   href="/cart"
                   data-testid="nav-cart-link"
                 >
-                  Cart (0)
+                  Canasta (0)
                 </LocalizedClientLink>
               }
             >
@@ -61,6 +61,9 @@ export default async function Nav() {
           </div>
         </nav>
       </header>
+      {/* La cinta: el remate de marca bajo la barra. Aparece aquí y sobre el
+          pie, y en ningún otro lugar. */}
+      <div aria-hidden="true" className="cinta" />
     </div>
   )
 }
