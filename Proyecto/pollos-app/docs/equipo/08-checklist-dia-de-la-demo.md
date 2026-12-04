@@ -115,6 +115,8 @@ echo "== Tailscale (debe estar detenido)"; tailscale status 2>&1 | head -1
 
 | Síntoma | Arreglo |
 |---|---|
+| Tras reanudar, un nodo no responde ni a ping; en su consola sale `Detected Tx Unit Hang` | La tarjeta de red virtual se colgó al restaurar el estado. El script ya la destraba; a mano: `VBoxManage controlvm <vm> setlinkstate2 off` y luego `on` |
+| La hora de un nodo sigue atrasada después del script (`chronyc tracking` dice "seconds slow") | Volver a correr `reanudar-cluster.ps1`: espera a NTP y ajusta. Requiere internet |
 | Un nodo `NotReady` tras 5 min | En la ventana de esa VM: `systemctl restart kubelet` |
 | Pods en `CrashLoopBackOff` o `Unknown` tras 10 min | Borrar el pod atorado (su controlador lo recrea): `kubectl -n <ns> delete pod <pod>` |
 | Servicios lentos, DNS que tarda segundos | Red de pods dañada por un apagado forzado: `kubectl -n kube-flannel delete pod -l app=flannel` y `kubectl -n kube-system delete pod -l k8s-app=kube-dns` |
