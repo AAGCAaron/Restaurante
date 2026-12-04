@@ -32,6 +32,7 @@ Restaurante/
 
 ## Documentación
 
+- [Guía del equipo](Proyecto/pollos-app/docs/equipo/README.md): mapa de la documentación, manuales de usuario y técnico, acceso remoto y exportar/importar las VMs
 - [Propuesta técnica](Proyecto/pollos-app/docs/PROPUESTA.md)
 - [Rol B · Plataforma / CD](Proyecto/pollos-app/docs/rol-b/README.md)
 - [Rol C · Observabilidad](Proyecto/pollos-app/docs/README.md)
