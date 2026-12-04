@@ -9,7 +9,45 @@ en el master: `ssh root@192.168.56.102`.
 
 ---
 
-## La noche anterior
+## Opción rápida: llevar el clúster "guardado" (recomendada)
+
+En vez de apagar y arrancar, VirtualBox **guarda el estado** de las 3 VMs
+(congela su memoria en disco) y al llegar se **reanudan en segundos** donde se
+quedaron, sin arrancar Linux ni levantar pods. Probado el 2026-12-04: guardar
+tarda ~30 s y reanudar + verificar ~1 min.
+
+**En casa, con el clúster sano:**
+
+```powershell
+& "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe" controlvm Rocky-Linux-DevOps-worker2 savestate
+```
+```powershell
+& "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe" controlvm Rocky-Linux-DevOps-worker savestate
+```
+```powershell
+& "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe" controlvm Rocky-Linux-DevOps savestate
+```
+
+Las 3 deben quedar como *Guardada* en VirtualBox. Ya se puede cerrar la laptop.
+
+**En la universidad** (cargador conectado, modo Máximo rendimiento, internet):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Proyecto\pollos-app\docs\equipo\reanudar-cluster.ps1
+```
+
+El script [`reanudar-cluster.ps1`](reanudar-cluster.ps1) reanuda las 3 VMs,
+**corrige el reloj** de cada nodo (estuvo congelado: sin esto fallan TLS,
+métricas y alertas), espera a nodos, pods y Argo CD, y corre la verificación.
+Todo debe salir en verde; si no, ver "Si algo sale mal" más abajo.
+
+> **No** llevar la laptop con las VMs prendidas: con batería Windows las frena
+> hasta 8 veces (los pods empiezan a reiniciarse), y con la tapa cerrada se
+> suspende igual.
+
+---
+
+## La noche anterior (si se apaga en lugar de guardar)
 
 - [ ] **Apagar en orden** (nunca forzar el apagado: daña la red de los pods):
   ```powershell
