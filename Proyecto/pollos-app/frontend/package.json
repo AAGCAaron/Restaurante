@@ -17,9 +17,9 @@
   },
   "dependencies": {
     "@headlessui/react": "^2.2.0",
-    "@medusajs/icons": "latest",
-    "@medusajs/js-sdk": "latest",
-    "@medusajs/ui": "latest",
+    "@medusajs/icons": "2.23.1",
+    "@medusajs/js-sdk": "2.23.1",
+    "@medusajs/ui": "4.3.1",
     "@opentelemetry/api": "1.9.0",
     "@radix-ui/react-accordion": "^1.2.1",
     "@stripe/react-stripe-js": "^5.3.0",
@@ -40,8 +40,8 @@
   },
   "devDependencies": {
     "@babel/core": "^7.17.5",
-    "@medusajs/types": "latest",
-    "@medusajs/ui-preset": "latest",
+    "@medusajs/types": "2.23.1",
+    "@medusajs/ui-preset": "2.23.1",
     "@types/lodash": "^4.14.195",
     "@types/node": "22.20.7",
     "@types/pg": "^8.11.0",
