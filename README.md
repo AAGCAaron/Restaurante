@@ -18,11 +18,11 @@ Esta es una ruta corta para revisar el proyecto. Cada enlace lleva directo al do
 
 **Equipo**
 
-| Rol | Integrante |
+| Integrante | Frente |
 |---|---|
-| A · Desarrollo / CI | Alfonso Zendjeas |
-| B · Plataforma / CD | Sanchez David |
-| C · SRE / Observabilidad | Gutierrez Aldo |
+| Alfonso Zendejas | Frontend y marca |
+| David Sánchez | Backend y CI |
+| Aldo Gutiérrez | Plataforma y observabilidad |
 
 **Clúster: opción B (clúster de clase).** Reutilizamos las VMs del curso (VirtualBox, Rocky Linux, Kubernetes 1.31.14) y agregamos un tercer nodo clonando el worker 1. También pusimos el NFS en el master, IPs estáticas y ingress-nginx. Todo lo que cambiamos y por qué está en [`pollos-gitops/infra/cluster/README.md`](https://github.com/AAGCAaron/pollos-gitops/blob/main/infra/cluster/README.md), con los scripts que lo hacen. Las versiones de Tekton, Argo CD y kube-prometheus-stack están fijadas para funcionar desde Kubernetes 1.28.
 

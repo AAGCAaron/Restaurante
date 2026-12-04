@@ -34,3 +34,7 @@ Thumbs.db
 
 # Repo pollos-gitops (separado): se clona aquí para mantener la estructura local
 Proyecto/pollos-gitops/
+
+# Guion del pitch (solo local)
+PITCH.md
+PITCH.pdf

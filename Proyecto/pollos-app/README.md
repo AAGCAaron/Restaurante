@@ -132,8 +132,8 @@ presentación la Demo 1 se arranca al inicio y se muestra el resultado al final.
 
 ## Roles
 
-| Rol | Integrante | Responsabilidad |
+| Integrante | Frente | Responsabilidad |
 |---|---|---|
-| A · Desarrollo / CI | Alfonso Zendjeas | Los 4 servicios, pruebas, `Containerfile`s y pipeline de Tekton |
-| B · Plataforma / CD | Sanchez David | Clúster, NFS, Postgres/Redis, Ingress, Sealed Secrets, Argo CD (App-of-Apps) y HPA |
-| C · SRE / Observabilidad | Gutierrez Aldo | Prometheus, Grafana, alertas a Telegram, Loki, Tempo, Alloy y k6 |
+| Alfonso Zendejas | Frontend y marca | Tienda en Next.js (menú, carrito, checkout y `/pedido/:id`), marca e imágenes del menú |
+| David Sánchez | Backend y CI | Servicios de backend, pruebas, `Containerfile`s y pipeline de Tekton |
+| Aldo Gutiérrez | Plataforma y observabilidad | Clúster, NFS, Postgres/Redis, Ingress, Sealed Secrets, Argo CD (App-of-Apps), HPA, Prometheus, Grafana, alertas a Telegram, Loki, Tempo, Alloy y k6 |
