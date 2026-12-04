@@ -64,3 +64,11 @@ antivirus), así que Prometheus, Tekton y Argo CD se abrieron con un
 | PipelineRun exitoso (`frontend-vxbsw`, 4 tareas) | `02-tekton-pipelinerun.png` |
 | Argo CD: 24 Applications Synced / Healthy | `03-argocd-synced-healthy-1.png`, `03-argocd-synced-healthy-2.png` |
 | Telegram: `Errores5xxAltos` FIRING y RESOLVED | `04-telegram-firing-resolved.webp` |
+| Grafana · Infraestructura (3 nodos, 0 targets DOWN, 11 PVC, NFS UP) | `05-grafana-infraestructura.png` |
+| Grafana · Aplicación (targets por servicio, req/s, % 5xx con el pico de la Demo 3, p95) | `06-grafana-aplicacion.png` |
+| Grafana · Negocio (pedidos por minuto con tráfico de k6, pedidos totales, puntos) | `07-grafana-negocio.png` |
+
+En `07-grafana-negocio.png` el panel "Éxito del checkout" sale en *No data*:
+buscaba la ruta `/store/carts/:id/complete`, pero `svc-tienda` la etiqueta
+como `/store/carts/:cart/complete`. Corregido en `pollos-gitops`
+(`monitoring/dashboards/negocio.json`).
