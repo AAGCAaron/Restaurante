@@ -1,0 +1,111 @@
+# Fecha: 2026-12-04T08:23:04Z
+
+$ kubectl get nodes -o wide
+NAME          STATUS   ROLES           AGE   VERSION    INTERNAL-IP      EXTERNAL-IP   OS-IMAGE                        KERNEL-VERSION                      CONTAINER-RUNTIME
+k8s-master    Ready    control-plane   28d   v1.31.14   192.168.56.102   <none>        Rocky Linux 10.2 (Red Quartz)   6.12.0-211.16.1.el10_2.0.1.x86_64   containerd://2.4.2
+k8s-worker1   Ready    <none>          28d   v1.31.14   192.168.56.101   <none>        Rocky Linux 10.2 (Red Quartz)   6.12.0-211.16.1.el10_2.0.1.x86_64   containerd://2.4.2
+k8s-worker2   Ready    <none>          16h   v1.31.14   192.168.56.103   <none>        Rocky Linux 10.2 (Red Quartz)   6.12.0-211.16.1.el10_2.0.1.x86_64   containerd://2.4.2
+
+$ kubectl -n argocd get applications
+NAME                        SYNC STATUS   HEALTH STATUS
+alloy                       Synced        Healthy
+argocd-webhook              Synced        Healthy
+frontend                    Synced        Healthy
+ingress-nginx               Synced        Healthy
+ingress-plataforma          Synced        Healthy
+kube-prometheus-stack       Synced        Healthy
+loadtest-k6                 Synced        Healthy
+loki                        Synced        Healthy
+metrics-server              Synced        Healthy
+monitoring-config           Synced        Healthy
+nfs-provisioner             Synced        Healthy
+postgres                    Synced        Healthy
+redis                       Synced        Healthy
+root                        Synced        Healthy
+sealed-secrets-controller   Synced        Healthy
+secretos                    Synced        Healthy
+secretos-tekton             Synced        Healthy
+svc-cocina                  Synced        Healthy
+svc-lealtad                 Synced        Healthy
+svc-tienda                  Synced        Healthy
+tekton                      Synced        Healthy
+tekton-ci                   Synced        Healthy
+tempo                       Synced        Healthy
+tienda-ingress              Synced        Healthy
+
+$ kubectl get pvc -A
+NAMESPACE          NAME                                                                                                   STATUS   VOLUME                                               CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+kube-system        pvc-nfs-provisioner-nfs-subdir-external-provisioner                                                    Bound    pv-nfs-provisioner-nfs-subdir-external-provisioner   10Mi       RWO                           <unset>                 15h
+monitoring         alertmanager-kube-prometheus-stack-alertmanager-db-alertmanager-kube-prometheus-stack-alertmanager-0   Bound    pvc-2fdedc54-5d14-4e3d-b1f1-bbdbfd6e04c1             1Gi        RWO            nfs-client     <unset>                 15h
+monitoring         kube-prometheus-stack-grafana                                                                          Bound    pvc-69a0850b-f3d4-4be3-9487-e74011141b3b             2Gi        RWO            nfs-client     <unset>                 15h
+monitoring         prometheus-kube-prometheus-stack-prometheus-db-prometheus-kube-prometheus-stack-prometheus-0           Bound    pvc-bdef1f37-e4a3-4098-9316-0cb077a9b2e4             10Gi       RWO            nfs-client     <unset>                 15h
+monitoring         storage-loki-0                                                                                         Bound    pvc-e8748efb-c8b5-4822-a775-0844fb84f105             10Gi       RWO            nfs-client     <unset>                 15h
+monitoring         storage-tempo-0                                                                                        Bound    pvc-4e496927-04a9-4279-ab31-64a9d4d4316d             5Gi        RWO            nfs-client     <unset>                 15h
+tekton-pipelines   pvc-2e07667777                                                                                         Bound    pvc-0d585051-ea79-4688-b5ee-7dc53d89a4fe             3Gi        RWO            nfs-client     <unset>                 9h
+tekton-pipelines   pvc-71a459e7e1                                                                                         Bound    pvc-8f4860de-064d-40e0-b194-8a2b4ee90e85             3Gi        RWO            nfs-client     <unset>                 6h47m
+tekton-pipelines   pvc-924affe48e                                                                                         Bound    pvc-197c0925-5fff-4c2d-b044-b10b9fcafc3a             3Gi        RWO            nfs-client     <unset>                 11h
+tekton-pipelines   pvc-9bb7dd685c                                                                                         Bound    pvc-5f6d01c3-bb30-4391-96da-32b4add6e4e1             3Gi        RWO            nfs-client     <unset>                 6h47m
+tekton-pipelines   pvc-ab11fe3417                                                                                         Bound    pvc-f611a32d-4999-4835-8387-b51e99f6629e             3Gi        RWO            nfs-client     <unset>                 8h
+tekton-pipelines   pvc-c0a11ed256                                                                                         Bound    pvc-c86dc00f-e8c3-4d4e-a740-ae5c431333a9             3Gi        RWO            nfs-client     <unset>                 6h29m
+tekton-pipelines   pvc-c7e43a0459                                                                                         Bound    pvc-d95edbd8-1ccf-46f6-9cd6-b21d60d1196c             3Gi        RWO            nfs-client     <unset>                 7h44m
+tekton-pipelines   pvc-d3e5d3b7c5                                                                                         Bound    pvc-5018af8e-8e2d-4b66-9b5a-bf7542ddfa47             3Gi        RWO            nfs-client     <unset>                 6h31m
+tekton-pipelines   pvc-d9abc42ab2                                                                                         Bound    pvc-fda7664c-5671-46c8-90dc-5cc363ab01be             3Gi        RWO            nfs-client     <unset>                 7h12m
+tekton-pipelines   pvc-ed9196f981                                                                                         Bound    pvc-fb0b6252-ed08-4a67-9f5e-89a94321912b             3Gi        RWO            nfs-client     <unset>                 8h
+tekton-pipelines   pvc-fe6beeab79                                                                                         Bound    pvc-969806ff-d904-4235-88b4-04c9d8f98cb1             3Gi        RWO            nfs-client     <unset>                 6h32m
+tienda             data-postgres-0                                                                                        Bound    pvc-58db9aed-f49f-4303-b74e-68b100f3e9c2             5Gi        RWO            nfs-client     <unset>                 15h
+
+$ kubectl -n tienda get deploy,sts,svc,hpa,ingress
+NAME                                READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/frontend            2/2     2            2           15h
+deployment.apps/redis               1/1     1            1           15h
+deployment.apps/svc-cocina          2/2     2            2           15h
+deployment.apps/svc-lealtad         1/1     1            1           15h
+deployment.apps/svc-tienda          2/2     2            2           8h
+deployment.apps/svc-tienda-worker   1/1     1            1           8h
+
+NAME                        READY   AGE
+statefulset.apps/postgres   1/1     15h
+
+NAME                  TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)    AGE
+service/frontend      ClusterIP   10.103.13.71     <none>        8000/TCP   15h
+service/postgres      ClusterIP   None             <none>        5432/TCP   15h
+service/redis         ClusterIP   10.106.157.146   <none>        6379/TCP   15h
+service/svc-cocina    ClusterIP   10.104.155.168   <none>        3000/TCP   15h
+service/svc-lealtad   ClusterIP   10.107.104.222   <none>        3000/TCP   15h
+service/svc-tienda    ClusterIP   10.97.164.93     <none>        9000/TCP   8h
+
+NAME                                           REFERENCE             TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/frontend   Deployment/frontend   cpu: 4%/60%   2         5         2          15h
+
+NAME                               CLASS   HOSTS                                                             ADDRESS          PORTS   AGE
+ingress.networking.k8s.io/tienda   nginx   pollos.192.168.56.101.nip.io,admin.pollos.192.168.56.101.nip.io   10.102.160.143   80      15h
+
+$ kubectl -n tienda get pods
+NAME                                 READY   STATUS      RESTARTS      AGE
+frontend-6998d5f746-kc999            1/1     Running     5 (66m ago)   6h20m
+frontend-6998d5f746-qn7qs            1/1     Running     0             27m
+k6-hpa-m828s                         0/1     Completed   0             21m
+medusa-migrate-mbw5k                 0/1     Completed   0             7h34m
+medusa-seed-vtfgx                    0/1     Completed   0             7h33m
+postgres-0                           1/1     Running     2 (75m ago)   6h18m
+redis-6db845fdc4-fhpsq               1/1     Running     3 (75m ago)   15h
+svc-cocina-5cc647b9b7-m2k9c          1/1     Running     0             7m17s
+svc-cocina-5cc647b9b7-mtwpm          1/1     Running     0             7m22s
+svc-lealtad-68d8845cdc-jwtl2         1/1     Running     0             25m
+svc-tienda-d97f9cc98-9c7zj           1/1     Running     0             25m
+svc-tienda-d97f9cc98-zgh7q           1/1     Running     0             25m
+svc-tienda-worker-6cfbddbb5b-8cn9c   1/1     Running     0             40m
+
+$ kubectl -n tekton-pipelines get pipelineruns
+NAME                       SUCCEEDED   REASON      STARTTIME   COMPLETIONTIME
+frontend-h7g97             True        Succeeded   7h12m       7h3m
+frontend-mcz2m             True        Succeeded   6h29m       6h20m
+manual-frontend-7dkwl      True        Succeeded   8h          7h49m
+manual-svc-cocina-ndsqk    True        Succeeded   6h31m       6h29m
+manual-svc-cocina-vn5gw    True        Succeeded   11h         11h
+manual-svc-lealtad-nqtnk   True        Succeeded   8h          8h
+manual-svc-tienda-zp468    True        Succeeded   9h          8h
+rerun-svc-cocina-r2jvc     True        Succeeded   6h32m       6h30m
+svc-cocina-lzds4           False       Cancelled   6h47m       6h32m
+svc-lealtad-7kwmh          True        Succeeded   6h47m       6h46m
+svc-tienda-p9gxv           True        Succeeded   7h44m       7h34m
