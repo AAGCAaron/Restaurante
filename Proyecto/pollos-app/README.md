@@ -132,8 +132,8 @@ presentación la Demo 1 se arranca al inicio y se muestra el resultado al final.
 
 ## Roles
 
-| Rol | Responsabilidad |
-|---|---|
-| A · Desarrollo / CI | Los 4 servicios, pruebas, `Containerfile`s y pipeline de Tekton |
-| B · Plataforma / CD | Clúster, NFS, Postgres/Redis, Ingress, Sealed Secrets, Argo CD (App-of-Apps) y HPA |
-| C · SRE / Observabilidad | Prometheus, Grafana, alertas a Telegram, Loki, Tempo, Alloy y k6 |
+| Rol | Integrante | Responsabilidad |
+|---|---|---|
+| A · Desarrollo / CI | Alfonso Zendjeas | Los 4 servicios, pruebas, `Containerfile`s y pipeline de Tekton |
+| B · Plataforma / CD | Sanchez David | Clúster, NFS, Postgres/Redis, Ingress, Sealed Secrets, Argo CD (App-of-Apps) y HPA |
+| C · SRE / Observabilidad | Gutierrez Aldo | Prometheus, Grafana, alertas a Telegram, Loki, Tempo, Alloy y k6 |
