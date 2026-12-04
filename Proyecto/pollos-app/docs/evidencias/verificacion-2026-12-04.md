@@ -66,9 +66,9 @@ antivirus), así que Prometheus, Tekton y Argo CD se abrieron con un
 | Telegram: `Errores5xxAltos` FIRING y RESOLVED | `04-telegram-firing-resolved.webp` |
 | Grafana · Infraestructura (3 nodos, 0 targets DOWN, 11 PVC, NFS UP) | `05-grafana-infraestructura.png` |
 | Grafana · Aplicación (targets por servicio, req/s, % 5xx con el pico de la Demo 3, p95) | `06-grafana-aplicacion.png` |
-| Grafana · Negocio (pedidos por minuto con tráfico de k6, pedidos totales, puntos) | `07-grafana-negocio.png` |
+| Grafana · Negocio (pedidos por minuto con tráfico de k6, 135 pedidos, checkout 100 %, puntos) | `07-grafana-negocio.png` |
 
-En `07-grafana-negocio.png` el panel "Éxito del checkout" sale en *No data*:
+Al tomar estas capturas el panel "Éxito del checkout" salía en *No data*:
 buscaba la ruta `/store/carts/:id/complete`, pero `svc-tienda` la etiqueta
-como `/store/carts/:cart/complete`. Corregido en `pollos-gitops`
-(`monitoring/dashboards/negocio.json`).
+como `/store/carts/:cart/complete`. Se corrigió en `pollos-gitops`
+(`monitoring/dashboards/negocio.json`) y la captura es posterior al arreglo.
