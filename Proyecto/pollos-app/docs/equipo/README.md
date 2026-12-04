@@ -14,6 +14,7 @@ escrito; dice **dónde** buscarlo.
 | [05-herramientas.md](05-herramientas.md) | Qué hace cada herramienta (Argo CD, Tekton, Grafana...) y dónde se ve en la web |
 | [06-como-correr-las-demos.md](06-como-correr-las-demos.md) | Paso a paso de cada demo, cuánto tarda y en qué orden presentarlas |
 | [07-contexto-para-claude.md](07-contexto-para-claude.md) | Contexto para el asistente de IA de quien reciba las VMs |
+| [08-checklist-dia-de-la-demo.md](08-checklist-dia-de-la-demo.md) | **El día de la demo:** apagado y encendido, verificación con un solo bloque de comandos, pestañas, qué arrancar antes de hablar y qué hacer si algo falla |
 
 ## Mapa de la documentación
 
