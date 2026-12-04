@@ -41,14 +41,26 @@ importación del `.ova`.
 | VMs muy lentas, *soft lockups* | Windows corría VirtualBox sobre Hyper-V (modo NEM) | Desactivar Integridad de memoria, `hypervisorlaunchtype off`, Plataforma del hipervisor, VBS y la seguridad mejorada de Windows Hello (sin biometría registrada) |
 | VMs 8× más lentas que el host | *Power throttling* (EcoQoS) de Windows 11 sobre VirtualBox sin ventana, en CPU Intel híbrida | `powercfg /powerthrottling disable /path` para `VBoxHeadless.exe` y `VirtualBoxVM.exe`; laptop conectada y en modo rendimiento |
 | DNS de 9.6 s en pods del worker 1 | Red de pods (Flannel) del worker 1 dañada tras arranques forzados | Reiniciar los pods de Flannel y CoreDNS del worker 1 (DNS: 9.6 s → 0.23 s) |
-| `svc-cocina` / `svc-lealtad` en CrashLoopBackOff tras arrancar en frío | Sin `startupProbe`: la liveness los mataba antes de abrir el puerto | PR en `pollos-gitops`: rama `fix/startup-probe-fastify` |
-| Tempo en CrashLoopBackOff (`OOMKilled`) | Pico de memoria > 1 GiB al recibir de golpe las trazas acumuladas por Alloy tras la carga del HPA | Se estabiliza sin carga (≈ 350 MiB). Pendiente con el Rol C: subir el límite o no correr el HPA justo antes de la Demo 3 |
+| `svc-cocina` / `svc-lealtad` en CrashLoopBackOff tras arrancar en frío | Sin `startupProbe`: la liveness los mataba antes de abrir el puerto | `startupProbe` de hasta 3 min (`pollos-gitops` PR #17) |
+| Tempo en CrashLoopBackOff (`OOMKilled`) | Pico de memoria > 1 GiB al recibir de golpe las trazas acumuladas por Alloy tras la carga del HPA | Límite de memoria de 1 Gi a 1.5 Gi (`pollos-gitops` PR #18). Además, el HPA se corre **después** de la Demo 3 |
 
 ## Pendientes
 
-- **Demo 1 tarda ~9.5 min** (meta < 2:30): el cuello de botella es `build-push`
+- **Demo 1 tarda ~9.5–10.5 min** (meta < 2:30): el cuello de botella es `build-push`
   (Kaniko + subida a Docker Hub). En la presentación se arranca al inicio.
-- **Tempo** puede reiniciarse por memoria bajo carga alta (ver arriba).
-- **Capturas de pantalla:** los navegadores Chromium de la laptop bloquean
-  `*.nip.io` del lado del cliente (`ERR_BLOCKED_BY_CLIENT`, probable filtro web
-  de un antivirus); las capturas de Argo CD, Grafana y Telegram se toman a mano.
+- **Video de respaldo** de la demo (máx. 5 min), lo pide el enunciado.
+
+## Capturas
+
+En [`capturas/`](capturas/). Los navegadores de la laptop bloquean los
+archivos de `*.nip.io` (`ERR_BLOCKED_BY_CLIENT`, probable filtro web de un
+antivirus), así que Prometheus, Tekton y Argo CD se abrieron con un
+`kubectl port-forward` temporal desde el master (por eso la barra muestra
+`192.168.56.102:<puerto>`).
+
+| Evidencia | Archivo |
+|---|---|
+| Targets UP (4 ServiceMonitors) | `01-prometheus-targets-up.png` |
+| PipelineRun exitoso (`frontend-vxbsw`, 4 tareas) | `02-tekton-pipelinerun.png` |
+| Argo CD: 24 Applications Synced / Healthy | `03-argocd-synced-healthy-1.png`, `03-argocd-synced-healthy-2.png` |
+| Telegram: `Errores5xxAltos` FIRING y RESOLVED | `04-telegram-firing-resolved.webp` |

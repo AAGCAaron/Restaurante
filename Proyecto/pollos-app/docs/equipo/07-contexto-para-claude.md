@@ -22,6 +22,9 @@ se arranca.
    operación y problemas conocidos.
 4. [05-herramientas.md](05-herramientas.md) y
    [06-como-correr-las-demos.md](06-como-correr-las-demos.md).
+   El día de la demo: [08-checklist-dia-de-la-demo.md](08-checklist-dia-de-la-demo.md)
+   (guardar estado de las VMs y reanudarlas con
+   [`reanudar-cluster.ps1`](reanudar-cluster.ps1)).
 5. [AGENTS.md](../../../../AGENTS.md) de la raíz: contrato técnico (§2
    invariantes, §5 contratos, §8 versiones, §9 CI/CD).
    **Ojo:** §1 y §13 de AGENTS.md están desactualizados. Dicen que no hay
@@ -63,6 +66,9 @@ se arranca.
   probados).
 - **Demo 2a** probada (postgres-0 vuelve en 7 s con los datos). Su arreglo de
   resiliencia (PR #23) quedó desplegado justo antes de exportar.
+- **Actualización 2026-12-04:** en la laptop que recibió el `.ova` se
+  ensayaron las Demos 1, 2b y 3 y el HPA (2 → 5 réplicas), con tiempos en
+  [verificacion-2026-12-04.md](../evidencias/verificacion-2026-12-04.md).
 - **Acceso remoto:** Tailscale en el master como subnet router de
   `192.168.56.0/24`.
 
@@ -122,9 +128,8 @@ se arranca.
 
 | Pendiente | Detalle |
 |---|---|
-| Ensayar la Demo 3 | Es un commit real en `pollos-gitops` y manda alertas a Telegram: pedir OK al equipo antes |
-| Probar el HPA | `kubectl -n tienda create job k6-hpa --from=cronjob/k6-navegacion` |
 | Demo 1 tarda ~10 min | La meta era < 2:30. Abierto; se presenta arrancándola al inicio |
+| Video de respaldo | Máx. 5 min, lo pide el enunciado |
 | Trazas de `svc-tienda` sueltas | Medusa no lee el `traceparent` entrante. No afecta a la Demo 3 |
 | AGENTS.md §1 y §13 | Desactualizados; actualizar si hay tiempo |
 | Evidencias | Capturas en `docs/evidencias/` (Argo Synced/Healthy, PipelineRun, targets UP, Telegram) |
