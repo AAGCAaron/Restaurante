@@ -241,12 +241,19 @@ async function asegurarLlave(container: any, query: any, logger: any, salesChann
     llave = result[0]
   }
 
-  const yaLigado = (llave.sales_channels ?? []).some((c: any) => c.id === canal.id)
-  if (!yaLigado) {
+  // La llave debe quedar ligada SOLO a "Pollos Hermanos". Medusa crea al
+  // arrancar una "Default Publishable API Key" ya ligada a su "Default Sales
+  // Channel", y esa es la que se reutiliza aquí. Con dos canales, POST
+  // /store/carts responde 400 ("has multiple associated sales channels") y no
+  // se puede crear ningún carrito, ni desde el frontend ni desde k6.
+  const ligados: string[] = (llave.sales_channels ?? []).map((c: any) => c.id)
+  const add = ligados.includes(canal.id) ? [] : [canal.id]
+  const remove = ligados.filter((id) => id !== canal.id)
+  if (add.length || remove.length) {
     await linkSalesChannelsToApiKeyWorkflow(container).run({
-      input: { id: llave.id, add: [canal.id] },
+      input: { id: llave.id, add, remove },
     })
-    logger.info("Sales channel ligado a la Publishable API Key")
+    logger.info("Publishable API Key ligada solo al sales channel 'Pollos Hermanos'")
   }
 
   if (llave?.token) {
