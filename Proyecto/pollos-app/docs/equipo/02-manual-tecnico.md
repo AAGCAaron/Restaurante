@@ -58,6 +58,8 @@ git push a main (pollos-app)
   Tekton pone todas las tareas en el nodo del PVC del workspace; con más
   request, el pod se queda `Pending` (`ExceededNodeResources`).
 - **Build manual, sin webhook** (plan B si smee.io falla):
+  `pipelinerun-manual.yaml` está en [tekton/](../../tekton/pipelinerun-manual.yaml);
+  cópialo al master con `scp` o desde un clon del repo.
   ```bash
   # en el master, con el SHA completo del commit
   sed "s/REEMPLAZAR_SHA/<SHA>/; s/value: svc-cocina/value: <svc>/; s/generateName: manual-svc-cocina-/generateName: manual-<svc>-/" \

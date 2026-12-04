@@ -11,6 +11,9 @@ escrito; dice **dónde** buscarlo.
 | [02-manual-tecnico.md](02-manual-tecnico.md) | Arquitectura, componentes, versiones, comandos de operación, problemas conocidos y cifras medidas |
 | [03-acceso-remoto.md](03-acceso-remoto.md) | Conectarse al clúster desde la facultad (Tailscale, SSH, escritorio remoto) |
 | [04-exportar-e-importar-vms.md](04-exportar-e-importar-vms.md) | Exportar las 3 VMs, importarlas en otra PC y arrancar todo |
+| [05-herramientas.md](05-herramientas.md) | Qué hace cada herramienta (Argo CD, Tekton, Grafana...) y dónde se ve en la web |
+| [06-como-correr-las-demos.md](06-como-correr-las-demos.md) | Paso a paso de cada demo, cuánto tarda y en qué orden presentarlas |
+| [07-contexto-para-claude.md](07-contexto-para-claude.md) | Contexto para el asistente de IA de quien reciba las VMs |
 
 ## Mapa de la documentación
 

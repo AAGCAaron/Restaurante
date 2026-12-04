@@ -101,55 +101,7 @@ severidad, namespace, servicio y detalle. Avisos normales que no son fallas:
 - `DiscoArriba80` en un worker durante un build de Kaniko. Se resuelve al
   terminar el build.
 
-## Demos (resumen operativo)
+## Demos
 
-El guion completo está en [PROPUESTA.md §12](../PROPUESTA.md) y en los
-documentos de cada demo. Aquí van solo los comandos.
-
-### Demo 1: commit → producción
-
-1. Cambia algo visible en `pollos-app/frontend/` en una rama y abre un PR.
-2. Fusiona el PR en `main`.
-3. Tekton Dashboard → aparece el PipelineRun `frontend-xxxxx`.
-4. Al terminar, Argo CD sincroniza `frontend` y el cambio aparece en la tienda.
-
-Medido con la caché caliente: **9 min 20 s** de build. Ver
-[problemas conocidos](02-manual-tecnico.md#problemas-conocidos).
-
-### Demo 2a: persistencia
-
-```bash
-kubectl -n tienda exec postgres-0 -- psql -U postgres -d pollos -tAc 'select count(*) from medusa."order"'
-kubectl -n tienda delete pod postgres-0
-kubectl -n tienda get pod postgres-0 -w          # Running en ~7 s
-kubectl -n tienda exec postgres-0 -- psql -U postgres -d pollos -tAc 'select count(*) from medusa."order"'
-```
-
-### Demo 2b: self-heal
-
-```bash
-kubectl -n tienda scale deploy/svc-lealtad --replicas=5
-kubectl -n tienda get deploy svc-lealtad -w      # Argo CD lo regresa a 1
-```
-
-### Demo 3: observabilidad
-
-1. Lanza tráfico al seguimiento de pedidos:
-   `kubectl -n tienda create job k6-demo3 --from=cronjob/k6-seguimiento`
-2. En `pollos-gitops`, en `tienda/svc-cocina/kustomization.yaml`, cambia
-   `CHAOS_ERROR_RATE=0` por `CHAOS_ERROR_RATE=0.3`. Haz commit y push a `main`.
-3. Grafana (Aplicación) muestra los 5xx → Loki
-   `{service="svc-cocina", level="error"}` → clic en el `trace_id` → Tempo.
-4. Unos 5 a 6 minutos después llega `Errores5xxAltos` a Telegram.
-5. `git revert` del commit y push → llega RESOLVED.
-
-Detalle y plan B: [06-demo3-y-operacion.md](../06-demo3-y-operacion.md).
-
-### HPA (extra)
-
-```bash
-kubectl -n tienda create job k6-hpa --from=cronjob/k6-navegacion
-kubectl -n tienda get hpa frontend -w            # de 2 hasta 5 réplicas
-```
-
-Detalle: [04-pruebas-de-carga-k6.md](../04-pruebas-de-carga-k6.md).
+Paso a paso, tiempos y orden sugerido:
+[06-como-correr-las-demos.md](06-como-correr-las-demos.md).
