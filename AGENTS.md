@@ -336,7 +336,7 @@ Cliente ─► frontend /pedido/:id ─► svc-cocina GET /comandas/:orderId ─
 | `svc-cocina` (×2) y `svc-lealtad` (×1) | `50m` / `96Mi` | `250m` / `256Mi` |
 | `postgres` | `250m` / `512Mi` | `1` / `1Gi` |
 | `redis` | `50m` / `128Mi` | `250m` / `256Mi` |
-| Task Kaniko (`build-push`) | `500m` / `1.5Gi` | `2` / `3Gi` |
+| Task Kaniko (`build-push`) | `500m` / `1Gi` (medido: pico ~620Mi en `svc-tienda`) | `2` / `3Gi` |
 
 ### PVCs obligatorios (`Bound` en `kubectl get pvc -A`)
 - `postgres`: **5 Gi**
